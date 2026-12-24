@@ -179,9 +179,9 @@ PORTAL_DEFS = {
     },
     "paint": {
         "dims": ["chapters", "artists", "movements", "pigments", "timeline"],
-        "extra": [],
-        "blurb_zh": "从洞窟壁画到当代艺术的绘画史：章节、艺术家、流派、颜料与带来源的年表。",
-        "blurb_en": "Painting history from cave walls to contemporary art: chapters, artists, movements, pigments and a sourced timeline.",
+        "extra": [("绘画通史课程", "Painting history course", "/course/", 40, "讲")],
+        "blurb_zh": "从洞窟壁画到当代艺术的绘画史：章节、艺术家、流派、颜料、年表与 8 卷 40 讲通史课程。",
+        "blurb_en": "Painting history from cave walls to contemporary art: chapters, artists, movements, pigments, a sourced timeline and an eight-volume, 40-lecture course.",
     },
     "painting": {
         "dims": ["techniques", "materials", "glossary", "exercises"],
@@ -1163,6 +1163,12 @@ PAINT_LEARN_SPEC = register_course_site(
     kicker=("学画画课程", "Painting course"),
     back_label=("返回课程", "Back to course"),
     entry_section="craft",
+)
+PAINT_HISTORY_SPEC = register_course_site(
+    "paint", PAINT, PAINT / "history_course", "/course/",
+    kicker=("绘画通史", "Painting history"),
+    back_label=("返回通史", "Back to the course"),
+    entry_section="history",
 )
 
 
@@ -2761,16 +2767,19 @@ def _site_extras(site_key, lang, course_count):
             extras.append(("/stories/", "影像档案" if zh else "Visual dossiers",
                            "按日期与主题编排的影像故事" if zh else "Image-led dossiers by date and theme",
                            "%d 篇" % story_count if zh else "%d entries" % story_count))
-    elif site_key in ("photography", "painting"):
+    elif site_key in ("photography", "painting", "paint"):
         if course_count:
-            zh_label = "摄影全科课程" if site_key == "photography" else "学画画课程"
-            en_label = "Photography course" if site_key == "photography" else "Painting course"
-            zh_blurb = ("从相机、曝光到暗房与数字工作流" if site_key == "photography"
-                        else "从造型基础到创作与职业路径")
-            en_blurb = ("From camera and exposure to darkroom and digital workflow" if site_key == "photography"
-                        else "From foundations to creation and professional paths")
+            if site_key == "photography":
+                zh_label, en_label = "摄影全科课程", "Photography course"
+                zh_blurb, en_blurb = "从相机、曝光到暗房与数字工作流", "From camera and exposure to darkroom and digital workflow"
+            elif site_key == "paint":
+                zh_label, en_label = "绘画通史", "Painting history course"
+                zh_blurb, en_blurb = "8 卷 40 讲，从史前洞窟到数字与人工智能时代", "Eight volumes and 40 lectures from prehistoric caves to digital and AI painting"
+            else:
+                zh_label, en_label = "学画画课程", "Painting course"
+                zh_blurb, en_blurb = "从造型基础到创作与职业路径", "From foundations to creation and professional paths"
             extras.append(("/course/", zh_label if zh else en_label, zh_blurb if zh else en_blurb,
-                           "%d 课" % course_count if zh else "%d lessons" % course_count))
+                           "%d %s" % (course_count, "讲" if zh and site_key in ("photo", "paint") else ("课" if zh else "lessons"))))
     return extras
 
 
@@ -2885,7 +2894,7 @@ def portal_section(lang):
             total = summary.get("total", 0)
             course_n = summary.get("course", 0)
             if course_n:
-                unit_zh = "讲" if site == "photo" else "课"
+                unit_zh = "讲" if site in ("photo", "paint") else "课"
                 unit_en = "lessons"
                 count_line = ("%d 篇 · %d %s" if zh else "%d entries · %d %s") % (total, course_n, unit_zh if zh else unit_en)
             else:
@@ -2907,7 +2916,7 @@ def portal_section(lang):
             label = label_zh if zh else label_en
             url = K.page_url(site, path, lang)
             dim_html.append('<a class="portal-dim is-extra" href="%s">%s<span>%d %s</span></a>' %
-                            (K.esc(url), K.esc(label), cnt, "讲" if zh and site == "photo" else ("课" if zh else unit_en)))
+                            (K.esc(url), K.esc(label), cnt, "讲" if zh and site in ("photo", "paint") else ("课" if zh else unit_en)))
         site_url = K.page_url(site, "/", lang)
         zh_name, en_name, en_kicker = kicker_map[site]
         site_name = zh_name if zh else en_name
@@ -3494,7 +3503,8 @@ def main():
                                       "pigments", "tools", "media", "supports", "methods", "trade",
                                       "institutions", "exhibitions", "criticism", "theory", "controversies",
                                       "color-theory", "conservation", "routes", "timeline"),
-                                     "绘画史", "Painting history", records=records)
+                                     "绘画史", "Painting history", records=records,
+                                     course_spec=PAINT_HISTORY_SPEC if (PAINT / "history_course" / "stages.json").exists() else None)
     painting_files = build_content_site("painting", PAINT, "craft",
                                         ("techniques", "readings", "dialogues", "exercises", "glossary", "materials", "conservation", "looking", "curriculum"),
                                         "学画画", "Learn painting", records=records,

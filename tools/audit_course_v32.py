@@ -49,6 +49,11 @@ COURSE_SITES = {
         "course": ROOT / "repos" / "painting-history-and-craft" / "craft_course",
         "release": RELEASE / "painting",
     },
+    "paint-history": {
+        "repo": ROOT / "repos" / "painting-history-and-craft",
+        "course": ROOT / "repos" / "painting-history-and-craft" / "history_course",
+        "release": RELEASE / "paint",
+    },
 }
 
 REQUIRED_FIELDS = [
