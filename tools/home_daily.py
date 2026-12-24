@@ -929,7 +929,7 @@ def home_painting(lang, records, images, records_by_id):
     hero = _hero_html(item, lang, "今日技法 · 一天一则" if lang == "zh" else "TECHNIQUE OF THE DAY",
                       "读这篇技法" if lang == "zh" else "Read the technique",
                       "换一则" if lang == "zh" else "Another", date_line(lang),
-                      "18 种技法按日轮换。" if lang == "zh" else "Eighteen techniques rotate daily.")
+                      ("%d 种技法按日轮换。" % len(items)) if lang == "zh" else ("%d techniques rotate daily." % len(items)))
     bar = ('<div class="hd-bar"><span class="l"><span class="dot"></span>%s</span>'
            '<a href="/craft/">%s →</a></div>'
            % (esc("从起稿到罩染，一天学一种" if lang == "zh" else "From underpainting to glazing, one a day"),
@@ -1103,7 +1103,7 @@ def home_photography(lang, records, images):
     hero = _hero_html(item, lang, "今日工艺 · 一天一种" if lang == "zh" else "PROCESS OF THE DAY",
                       "读这道工艺" if lang == "zh" else "Read the process",
                       "换一种" if lang == "zh" else "Another", date_line(lang),
-                      "15 种工艺按日轮换。" if lang == "zh" else "Fifteen processes rotate daily.")
+                      ("%d 种工艺按日轮换。" % len(items)) if lang == "zh" else ("%d processes rotate daily." % len(items)))
     bar = ('<div class="hd-bar"><span class="l"><span class="dot"></span>%s</span>'
            '<a href="/craft/">%s →</a></div>'
            % (esc("从银版到数字传感器" if lang == "zh" else "From daguerreotype to digital sensor"),

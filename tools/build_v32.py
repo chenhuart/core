@@ -58,10 +58,146 @@ TYPE_LABELS = {
     "gear": ("器材", "Gear"),
     "exposure": ("曝光", "Exposure"),
     "printing": ("印放", "Printing"),
-    "color": ("色彩", "Colour"),
+    "color": ("色彩", "Color"),
     "digital": ("数字", "Digital"),
     "workflow": ("流程", "Workflow"),
+    "pigments": ("颜料", "Pigments"),
+    "tools": ("工具", "Tools"),
+    "media": ("媒介", "Media"),
+    "supports": ("基底", "Supports"),
+    "methods": ("画法", "Methods"),
+    "trade": ("物料之路", "Materials trade"),
+    "institutions": ("机构", "Institutions"),
+    "criticism": ("批评", "Criticism"),
+    "theory": ("画论", "Theory"),
+    "controversies": ("争议", "Controversies"),
+    "color-theory": ("色彩理论", "Color theory"),
+    "routes": ("路径", "Routes"),
+    "timeline": ("年表", "Timeline"),
+    "books": ("文献", "Books"),
+    "works": ("名作", "Works"),
+    "technology": ("技术", "Technology"),
+    "curriculum": ("学习路径", "Learning paths"),
+    "composition": ("构图", "Composition"),
+    "light": ("用光", "Light"),
+    "genres": ("类型", "Genres"),
+    "film": ("胶片", "Film"),
 }
+
+# Short editorial blurbs for the homepage / directory cards. Keeping them here
+# means both the homepage map and the section hubs share one source of truth.
+DIM_BLURBS = {
+    "eras": ("从 1800 至今的八个时代，一条连续时间线", "Eight eras from 1800 to today, in order"),
+    "chapters": ("从技术到图像观念的专题章节", "Thematic chapters from technique to visual ideas"),
+    "movements": ("流派、运动与方法谱系", "Schools, movements and methods"),
+    "photographers": ("摄影家的生平、方法与代表作", "Photographers: lives, methods and key works"),
+    "works": ("名作的背景、看点与馆藏", "Landmark works with context and collections"),
+    "exhibitions": ("影响创作的展览与展示制度", "Exhibitions and display systems"),
+    "regions": ("地域如何塑造创作与流通", "How place shapes making and circulation"),
+    "trails": ("沿主题线索穿越内容的路径", "Thematic trails through the material"),
+    "themes": ("从身体、城市到自然与日常", "From the body and the city to nature and everyday life"),
+    "technology": ("从银版到数字成像的技术谱系", "From daguerreotype to digital imaging"),
+    "books": ("关键文献与摄影书", "Key books and photobooks"),
+    "institutions": ("博物馆、档案馆与摄影院校", "Museums, archives and photography schools"),
+    "processes": ("从蓝晒到数字传感器的工艺", "From cyanotype to digital sensors"),
+    "composition": ("构图概念与实战用法", "Composition concepts and practical use"),
+    "light": ("用光与光线判断", "Lighting concepts and how to read light"),
+    "genres": ("摄影类型与拍摄方法", "Genres and how to shoot them"),
+    "film": ("胶片与暗房关键词", "Film and darkroom terms"),
+    "color": ("色彩与色彩管理概念", "Color and color-management concepts"),
+    "digital": ("数字成像基础", "Digital imaging basics"),
+    "exposure": ("曝光与测光要点", "Exposure and metering essentials"),
+    "gear": ("器材类别与选择原则", "Gear categories and choosing principles"),
+    "printing": ("印放与输出要点", "Printing and output essentials"),
+    "workflow": ("拍摄前准备与工作流程", "Pre-shoot preparation and workflow"),
+    "glossary": ("术语速查与概念边界", "Quick reference terms and definitions"),
+    "readings": ("阅读与观看札记", "Readings and looking notes"),
+    "exercises": ("把概念练成手感的练习", "Exercises that turn concepts into practice"),
+    "artists": ("艺术家的生平、方法与作品", "Artists: lives, methods and works"),
+    "periods": ("从史前到当代的时代框架", "A readable framework from prehistory to today"),
+    "pigments": ("颜料的材料、化学与兴衰", "Pigments: chemistry, trade and decline"),
+    "tools": ("从画笔到画刀的绘画工具", "Painting tools from brushes to palette knives"),
+    "media": ("从蛋彩到丙烯的媒介", "Media from tempera to acrylic"),
+    "supports": ("基底与底子的材料选择", "Supports and grounds"),
+    "methods": ("画法与传统制作步骤", "Painting methods and traditional procedures"),
+    "trade": ("物料贸易与流通环节", "Materials trade and supply"),
+    "criticism": ("批评与观看立场", "Criticism and viewing positions"),
+    "theory": ("从模仿到形式的画论概念", "Theory concepts from mimesis to form"),
+    "controversies": ("图像、审查与趣味之争", "Controversies over image, censorship and taste"),
+    "color-theory": ("色彩理论的观念史", "The intellectual history of color theory"),
+    "conservation": ("修复与鉴定方法", "Conservation and connoisseurship"),
+    "routes": ("学习与策展路径", "Curated learning and exhibition routes"),
+    "timeline": ("带来源的年表事件", "Sourced events on a timeline"),
+    "techniques": ("从笔触到罩染的技法", "Techniques from brushwork to glazing"),
+    "materials": ("材料的性质、用法与替代", "Materials: properties, use and substitutes"),
+    "dialogues": ("艺术家与合作者对话", "Dialogues with artists and collaborators"),
+    "looking": ("如何看一张画", "How to read a painting"),
+    "curriculum": ("学习路径与课程配套", "Learning paths and curriculum notes"),
+}
+
+# Grouped directory definitions. Every type maps to /<section>/<type>/ and every
+# entry in the site can be reached from the homepage in at most two clicks.
+SITE_DIRECTORY_GROUPS = {
+    "photo": [
+        ("通史与年代", "History & eras", ["eras", "chapters", "movements"]),
+        ("摄影家与名作", "Photographers & works", ["photographers", "works"]),
+        ("专题与展览", "Themes & exhibitions", ["themes", "trails", "regions", "exhibitions"]),
+        ("技术、文献与机构", "Technology, books & institutions", ["technology", "books", "institutions"]),
+    ],
+    "photography": [
+        ("工艺与暗房", "Process & darkroom", ["processes", "film", "printing", "color"]),
+        ("构图、用光与类型", "Composition, light & genres", ["composition", "light", "genres"]),
+        ("曝光、器材与流程", "Exposure, gear & workflow", ["exposure", "gear", "digital", "workflow"]),
+        ("术语、阅读与练习", "Reference, readings & exercises", ["glossary", "readings", "exercises"]),
+    ],
+    "paint": [
+        ("通史与时空", "History, time & place", ["chapters", "periods", "timeline", "regions", "trails", "routes"]),
+        ("艺术家与流派", "Artists & movements", ["artists", "movements"]),
+        ("材料、技法与贸易", "Materials, methods & trade", ["pigments", "tools", "media", "supports", "methods", "trade", "conservation", "color-theory"]),
+        ("制度、观念与争议", "Institutions, ideas & debates", ["institutions", "exhibitions", "criticism", "theory", "controversies"]),
+    ],
+    "painting": [
+        ("技法与材料", "Technique & materials", ["techniques", "materials", "conservation", "looking"]),
+        ("练习与阅读", "Exercises & readings", ["exercises", "readings", "dialogues"]),
+        ("术语与课程配套", "Reference & curriculum", ["glossary", "curriculum"]),
+    ],
+}
+
+# Main-site portal: a compact set of direct doors into every knowledge sub-site.
+PORTAL_DEFS = {
+    "photo": {
+        "dims": ["eras", "photographers", "works", "movements", "technology"],
+        "extra": [("通史课程", "Course", "/course/", 72, "讲")],
+        "blurb_zh": "从 1800 年至今的摄影通史、摄影家、名作与影像档案；按时代、人物、流派或技术进入。",
+        "blurb_en": "Photography history from 1800 to today: eras, photographers, landmark works and the image archive.",
+    },
+    "photography": {
+        "dims": ["processes", "composition", "light", "glossary"],
+        "extra": [("摄影全科课程", "Photography course", "/course/", 117, "课")],
+        "blurb_zh": "从银版、蓝晒到数字传感器：工艺、构图、用光、术语与系统课程，一步步学会拍照。",
+        "blurb_en": "From daguerreotype and cyanotype to digital sensors: processes, composition, light, terms and a full course.",
+    },
+    "paint": {
+        "dims": ["chapters", "artists", "movements", "pigments", "timeline"],
+        "extra": [],
+        "blurb_zh": "从洞窟壁画到当代艺术的绘画史：章节、艺术家、流派、颜料与带来源的年表。",
+        "blurb_en": "Painting history from cave walls to contemporary art: chapters, artists, movements, pigments and a sourced timeline.",
+    },
+    "painting": {
+        "dims": ["techniques", "materials", "glossary", "exercises"],
+        "extra": [("学画画课程", "Painting course", "/course/", 163, "课")],
+        "blurb_zh": "从起稿、罩染到材料与观看：技法、材料、术语、练习与完整课程，按自己的节奏进入。",
+        "blurb_en": "From underpainting and glazing to materials and looking: techniques, materials, terms, exercises and a complete course.",
+    },
+    "ai": {
+        "dims": ["basics", "prompt", "models", "tools"],
+        "extra": [("AI 画图课程", "AI image course", "/course/", 89, "课")],
+        "blurb_zh": "从提示词到本地部署：AI 画图的基础概念、模型、工具、排错与可复现配方。",
+        "blurb_en": "From prompts to local deployment: AI image basics, models, tools, troubleshooting and reproducible recipes.",
+    },
+}
+# Filled in by build_content_site: site_key -> {"types": {...}, "total": int, "course": int}
+SITE_SUMMARY = {}
 
 
 def load_images():
@@ -2584,6 +2720,279 @@ HOME_DESCS = {
 }
 
 
+def _timeline_event_count():
+    p = PHOTO / "data" / "timeline-events.json"
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return int(data.get("count") or len(data.get("events") or []))
+    except Exception:
+        return 200
+
+
+def _md_count(path):
+    try:
+        return len(list(Path(path).glob("*.md")))
+    except OSError:
+        return 0
+
+
+def _count_unit(lang, count, unit_zh="篇", unit_en="entries"):
+    if lang == "zh":
+        return "%d %s" % (count, unit_zh)
+    if unit_en == "entries" and count == 1:
+        return "1 entry"
+    return "%d %s" % (count, unit_en)
+
+
+def _site_extras(site_key, lang, course_count):
+    """Extra cross-cutting doors (course, timeline, dossiers) for a site."""
+    zh = lang == "zh"
+    extras = []
+    if site_key == "photo":
+        if course_count:
+            extras.append(("/course/", "摄影通史" if zh else "Photography course",
+                           "从起源到当代的完整通史课程" if zh else "A complete survey course from origins to today",
+                           "%d 讲" % course_count if zh else "%d lessons" % course_count))
+        extras.append(("/timeline/", "时间轴" if zh else "Timeline",
+                       "沿 200 件名作与关键节点看摄影史" if zh else "200 landmark works and turning points in order",
+                       "%d 事件" % _timeline_event_count() if zh else "%d events" % _timeline_event_count()))
+        story_count = len(list((PHOTO / "stories").glob("*.md"))) if (PHOTO / "stories").exists() else 0
+        if story_count:
+            extras.append(("/stories/", "影像档案" if zh else "Visual dossiers",
+                           "按日期与主题编排的影像故事" if zh else "Image-led dossiers by date and theme",
+                           "%d 篇" % story_count if zh else "%d entries" % story_count))
+    elif site_key in ("photography", "painting"):
+        if course_count:
+            zh_label = "摄影全科课程" if site_key == "photography" else "学画画课程"
+            en_label = "Photography course" if site_key == "photography" else "Painting course"
+            zh_blurb = ("从相机、曝光到暗房与数字工作流" if site_key == "photography"
+                        else "从造型基础到创作与职业路径")
+            en_blurb = ("From camera and exposure to darkroom and digital workflow" if site_key == "photography"
+                        else "From foundations to creation and professional paths")
+            extras.append(("/course/", zh_label if zh else en_label, zh_blurb if zh else en_blurb,
+                           "%d 课" % course_count if zh else "%d lessons" % course_count))
+    return extras
+
+
+def _dimension_groups(site_key, lang, by_type, total, course_count):
+    """Return grouped dimension cards covering every type of a content site."""
+    zh = lang == "zh"
+    section = "history" if site_key in ("photo", "paint") else "craft"
+    groups = []
+    for gzh, gen, keys in SITE_DIRECTORY_GROUPS.get(site_key, []):
+        cards = []
+        for key in keys:
+            group = by_type.get(key) or []
+            if not group:
+                continue
+            label = TYPE_LABELS.get(key, (key, key))[0 if zh else 1]
+            blurb = DIM_BLURBS.get(key, ("", ""))[0 if zh else 1]
+            href = K.lang_path("/%s/%s/" % (section, key), lang)
+            count = _count_unit(lang, len(group))
+            cards.append(
+                '<a class="dir-card" href="%s"><b>%s</b><span>%s</span>'
+                '<em>%s · %s →</em></a>'
+                % (K.esc(href), K.esc(label), K.esc(blurb), K.esc(count),
+                   "进入" if zh else "Open"))
+        if cards:
+            groups.append('<div class="dir-group"><h3>%s</h3><div class="dir-grid">%s</div></div>'
+                          % (K.esc(gzh if zh else gen), "".join(cards)))
+    extras = _site_extras(site_key, lang, course_count)
+    if extras:
+        cards = []
+        for path, label, blurb, count in extras:
+            cards.append(
+                '<a class="dir-card" href="%s"><b>%s</b><span>%s</span><em>%s · %s →</em></a>'
+                % (K.esc(K.lang_path(path, lang)), K.esc(label), K.esc(blurb), K.esc(count),
+                   "进入" if zh else "Open"))
+        groups.append('<div class="dir-group"><h3>%s</h3><div class="dir-grid">%s</div></div>'
+                      % ("课程与档案" if zh else "Course & archive", "".join(cards)))
+    return groups
+
+
+def inject_after_first_daily(body, snippet):
+    """Place a directory map after the hero and first daily section."""
+    if not snippet:
+        return body
+    ends = [m.end() for m in re.finditer(r"</section>", body)]
+    if len(ends) >= 2:
+        pos = ends[1]
+        return body[:pos] + snippet + body[pos:]
+    return body.replace("</main>", snippet + "</main>")
+
+
+def site_directory_section(site_key, lang, by_type, total, course_count):
+    """A complete, multi-dimensional map appended to each sub-site homepage."""
+    zh = lang == "zh"
+    section = "history" if site_key in ("photo", "paint") else "craft"
+    groups = _dimension_groups(site_key, lang, by_type, total, course_count)
+    if groups:
+        dim_n = len([k for _, _, keys in SITE_DIRECTORY_GROUPS.get(site_key, []) for k in keys if by_type.get(k)])
+        note = (("按 %d 个维度浏览全部 %d 篇目录条目；每个入口都通向完整目录，再从目录读到每一页。"
+                 % (dim_n, total)) if zh else
+                ("Browse all %d catalogued entries across %d dimensions; every door opens the complete index, and from there every page."
+                 % (total, dim_n)))
+        head = (
+            '<section class="hd-sec hd-explore" id="explore">'
+            '<div class="hd-sec-head"><h2>%s</h2>'
+            '<a class="more" href="%s">%s →</a></div>'
+            '<p class="hd-note">%s</p>%s</section>'
+            % (K.esc("探索全站 · 全部内容" if zh else "Explore the whole site"),
+               K.esc(K.lang_path("/%s/" % section, lang)),
+               K.esc("全站目录" if zh else "Site index"),
+               K.esc(note),
+               "".join(groups)))
+        return head
+    return ""
+
+
+AI_PORTAL_DIMS = {
+    "basics": ("基础概念", "Basics", "/basics/"),
+    "prompt": ("提示词", "Prompts", "/prompt/"),
+    "models": ("模型图谱", "Models", "/models/"),
+    "tools": ("工具与引擎", "Tools", "/tools/"),
+}
+
+
+def portal_section(lang):
+    """Main-site knowledge portal: direct multi-dimensional doors into all content sites."""
+    zh = lang == "zh"
+    cards = []
+    order = ["photo", "photography", "paint", "painting", "ai"]
+    kicker_map = {
+        "photo": ("摄影史", "Photography History", "PHOTOGRAPHY HISTORY"),
+        "photography": ("学拍照", "Learn Photography", "LEARN PHOTOGRAPHY"),
+        "paint": ("绘画史", "Painting History", "PAINTING HISTORY"),
+        "painting": ("学画画", "Learn to Paint", "LEARN TO PAINT"),
+        "ai": ("AI 画图", "AI Images", "AI IMAGE GUIDE"),
+    }
+    for site in order:
+        d = PORTAL_DEFS.get(site)
+        if not d:
+            continue
+        if site == "ai":
+            total = _md_count(AI / "course")
+            count_line = ("%d 课 · 15 类知识库" if zh else "%d lessons · 15 reference sections") % total
+            dims = []
+            for key in d["dims"]:
+                label_zh, label_en, path = AI_PORTAL_DIMS[key]
+                cnt = _md_count(AI / key.strip("/"))
+                dims.append((label_zh, label_en, path, cnt))
+            extras = [("AI 画图课程", "AI image course", "/course/", _md_count(AI / "course"), "课", "lessons")]
+        else:
+            summary = SITE_SUMMARY.get(site, {"types": {}, "total": 0, "course": 0})
+            section = "history" if site in ("photo", "paint") else "craft"
+            total = summary.get("total", 0)
+            course_n = summary.get("course", 0)
+            if course_n:
+                unit_zh = "讲" if site == "photo" else "课"
+                unit_en = "lessons"
+                count_line = ("%d 篇 · %d %s" if zh else "%d entries · %d %s") % (total, course_n, unit_zh if zh else unit_en)
+            else:
+                count_line = ("%d 篇" if zh else "%d entries") % total
+            dims = []
+            for key in d["dims"]:
+                label = TYPE_LABELS.get(key, (key, key))[0 if zh else 1]
+                dims.append((label, "", "/%s/%s/" % (section, key), summary.get("types", {}).get(key, 0)))
+            extras = []
+            for label_zh, label_en, path, cnt, unit_zh in d.get("extra", []):
+                extras.append((label_zh, label_en, path, cnt, unit_zh, "lessons"))
+        dim_html = []
+        for label_zh, label_en, path, cnt in dims:
+            label = label_zh if zh else (label_en or label_zh)
+            url = K.page_url(site, path, lang)
+            dim_html.append('<a class="portal-dim" href="%s">%s<span>%d</span></a>' %
+                            (K.esc(url), K.esc(label), cnt))
+        for label_zh, label_en, path, cnt, unit_zh, unit_en in extras:
+            label = label_zh if zh else label_en
+            url = K.page_url(site, path, lang)
+            dim_html.append('<a class="portal-dim is-extra" href="%s">%s<span>%d %s</span></a>' %
+                            (K.esc(url), K.esc(label), cnt, "讲" if zh and site == "photo" else ("课" if zh else unit_en)))
+        site_url = K.page_url(site, "/", lang)
+        zh_name, en_name, en_kicker = kicker_map[site]
+        site_name = zh_name if zh else en_name
+        kicker = en_kicker
+        blurb = d["blurb_zh"] if zh else d["blurb_en"]
+        go_label = (("进入%s全站" % site_name) if zh else ("Enter " + site_name))
+        cards.append(
+            '<article class="portal-card"><div class="portal-top"><div>'
+            '<span class="portal-kicker">%s</span><h3><a href="%s">%s</a></h3></div>'
+            '<span class="portal-count">%s</span></div>'
+            '<p class="portal-blurb">%s</p><div class="portal-dims">%s</div>'
+            '<a class="portal-go" href="%s">%s →</a></article>'
+            % (K.esc(kicker), K.esc(site_url), K.esc(site_name), K.esc(count_line),
+               K.esc(blurb), "".join(dim_html), K.esc(site_url), K.esc(go_label)))
+    if not cards:
+        return ""
+    return (
+        '<section class="hd-sec hd-portal" id="explore">'
+        '<div class="hd-sec-head"><h2>%s</h2><span class="more">%s</span></div>'
+        '<p class="hd-note">%s</p><div class="portal-grid">%s</div></section>'
+        % (K.esc("探索知识分站 · 多维入口" if zh else "Explore the knowledge sites"),
+           K.esc("每个分站均覆盖全站内容" if zh else "Every site covers its full contents"),
+           K.esc("摄影史、学拍照、绘画史、学画画与 AI 画图；点开任一维度即可看到该类的全部条目。"
+                 if zh else
+                 "Photography history, learn photography, painting history, learn to paint and the AI image guide; open any dimension for its complete index."),
+           "".join(cards)))
+
+
+def section_hub_pages(site_key, lang, section, by_type, total, course_count, title):
+    """Build the master /<section>/ index and one complete index per type."""
+    zh = lang == "zh"
+    files = {}
+    section = section.strip("/")
+    groups = _dimension_groups(site_key, lang, by_type, total, course_count)
+    kicker = ("全站内容目录", "Site contents")
+    dim_count = len([k for _, _, keys in SITE_DIRECTORY_GROUPS.get(site_key, []) for k in keys if by_type.get(k)])
+    h1 = ("%s · 全站目录" % title) if zh else ("%s · Site contents" % title)
+    lede = (("共 %d 个维度、%d 篇内容；按维度进入完整目录，再读到每一页。" % (dim_count, total)) if zh else
+            ("%d dimensions and %d entries; open a dimension for its complete index, then read every page." % (dim_count, total)))
+    master = (
+        '<main class="s-main hub-main"><div class="s-kicker">%s · %s</div>'
+        '<h1 class="s-title">%s</h1><p class="s-lede">%s</p>%s'
+        '<p class="s-note"><a href="%s">%s</a></p></main>'
+        % (K.esc(kicker[0 if zh else 1]), K.esc(title), K.esc(h1), K.esc(lede),
+           "".join(groups),
+           K.esc(K.lang_path("/", lang)), K.esc("← 返回首页" if zh else "← Back to home")))
+    files[K.lang_path("/%s/" % section, lang).lstrip("/") + "index.html"] = K.page(
+        site_key, lang, "/%s/" % section, "全站目录" if zh else "Site contents",
+        "%s — 全部内容目录" % title if zh else "%s — complete site contents" % title, master)
+
+    for type_key, group in by_type.items():
+        if not group:
+            continue
+        label = TYPE_LABELS.get(type_key, (type_key, type_key))[0 if zh else 1]
+        blurb = DIM_BLURBS.get(type_key, ("", ""))[0 if zh else 1]
+        cards = []
+        for it in group:
+            meta = it["meta"]
+            years = (meta.get("years_" + lang) or meta.get("years")
+                     or meta.get("date_label") or "")
+            dek = K.pick(meta, "dek", lang, "")
+            bits = [str(x).strip() for x in (years, dek) if str(x or "").strip()]
+            meta_html = "<span>%s</span>" % K.esc(" · ".join(bits)[:96] + ("…" if len(" · ".join(bits)) > 96 else "")) if bits else ""
+            cards.append(
+                '<a class="s-card" href="%s"><div class="c"><b>%s</b>%s</div></a>'
+                % (K.esc(K.lang_path("/%s/%s/%s.html" % (section, type_key, meta.get("id")), lang)),
+                   K.esc(item_title(meta, lang)), meta_html))
+        body = (
+            '<main class="s-main hub-main"><div class="s-kicker">%s · %s</div>'
+            '<h1 class="s-title">%s</h1><p class="s-lede">%s%s</p>'
+            '<div class="s-grid">%s</div>'
+            '<p class="s-note"><a href="%s">%s</a></p></main>'
+            % (K.esc(title), K.esc(label), K.esc(label), K.esc(blurb),
+               K.esc(" · %d 篇" % len(group) if zh else " · %d entries" % len(group)),
+               "".join(cards),
+               K.esc(K.lang_path("/%s/" % section, lang)),
+               K.esc("← 返回全站目录" if zh else "← Back to site contents")))
+        path = "/%s/%s/" % (section, type_key)
+        files[K.lang_path(path, lang).lstrip("/") + "index.html"] = K.page(
+            site_key, lang, path, "%s · %s" % (label, title),
+            "%s — %d 篇" % (label, len(group)) if zh else "%s — %d entries" % (label, len(group)),
+            body)
+    return files
+
+
 def build_home_body(site_key, lang, records):
     if site_key == "paint":
         return HD.home_paint(lang, records, IMAGES)
@@ -2609,16 +3018,29 @@ def build_content_site(site_key, repo, section, types, label_zh, label_en, recor
     by_type = {}
     for it in items:
         by_type.setdefault(it["type"], []).append(it)
+    course_count = 0
+    if course_spec:
+        cfiles, cpaths = build_course_pages(site_key, course_spec)
+        files.update(cfiles)
+        paths.extend(cpaths)
+        course_count = sum(1 for p in cpaths if p.startswith("/course/") and p != "/course/")
+    SITE_SUMMARY[site_key] = {
+        "types": {k: len(v) for k, v in by_type.items()},
+        "total": len(items),
+        "course": course_count,
+    }
+    for type_key in by_type:
+        paths.append("/%s/%s/" % (section, type_key))
     for lang in ("zh", "en"):
         title = SITE_TITLES[site_key][0 if lang == "zh" else 1]
         home = build_home_body(site_key, lang, records or []) if records else None
         if home:
             body, og = home
+            directory = site_directory_section(site_key, lang, by_type, len(items), course_count)
+            body = inject_after_first_daily(body, directory)
             desc = HOME_DESCS[site_key][0 if lang == "zh" else 1]
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
                 site_key, lang, "/", title, desc, body, extra_head=HD.HOME_HEAD, image=og)
-            files[K.lang_path("/%s/" % section, lang).lstrip("/") + "index.html"] = K.page(
-                site_key, lang, "/%s/" % section, title, desc, body, extra_head=HD.HOME_HEAD, image=og)
         else:
             cards = []
             for type_key, group in by_type.items():
@@ -2638,41 +3060,15 @@ def build_content_site(site_key, repo, section, types, label_zh, label_en, recor
                        K.esc("%d 篇" % len(items) if lang == "zh" else "%d articles" % len(items)),
                        "".join(cards), century_cards(lang)))
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(site_key, lang, "/", title, first_para("", lang) or title, body)
-            files[K.lang_path("/%s/" % section, lang).lstrip("/") + "index.html"] = K.page(site_key, lang, "/%s/" % section, title, title, body)
+        # Real section hubs: /<section>/ (all dimension groups) and
+        # /<section>/<type>/ (complete list for that dimension).
+        files.update(section_hub_pages(site_key, lang, section, by_type, len(items),
+                                       course_count, title))
     for it in items:
         path = "/%s/%s/%s.html" % (section, it["type"], it["meta"].get("id"))
         paths.append(path)
         for lang in ("zh", "en"):
             files[K.lang_path(path, lang).lstrip("/")] = article_page(site_key, lang, section, it["type"], it, items)
-    if course_spec:
-        cfiles, cpaths = build_course_pages(site_key, course_spec)
-        files.update(cfiles)
-        paths.extend(cpaths)
-    # Photography history library indexes (/history/<type>/index.html).
-    if site_key == "photo" and section == "history":
-        for type_key, group in by_type.items():
-            idx_path = "/%s/%s/" % (section, type_key)
-            paths.append(idx_path)
-            for lang in ("zh", "en"):
-                label = TYPE_LABELS.get(type_key, (type_key, type_key))[0 if lang == "zh" else 1]
-                cards = []
-                for it in group:
-                    years = K.esc(item_years(it["meta"], lang))
-                    year_html = "<span>%s</span>" % years if years else ""
-                    cards.append(
-                        '<a class="s-card" href="%s"><div class="c"><b>%s</b>%s</div></a>'
-                        % (K.esc(K.lang_path("/%s/%s/%s.html" % (section, type_key, it["meta"].get("id")), lang)),
-                           K.esc(item_title(it["meta"], lang)), year_html))
-                body = ('<main class="s-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
-                        '<p class="s-lede">%s</p><div class="s-grid">%s</div></main>'
-                        % (K.esc(label if lang == "zh" else "Photography history"),
-                           K.esc(label),
-                           K.esc("%d 篇" % len(group) if lang == "zh" else "%d entries" % len(group)),
-                           "".join(cards)))
-                files[K.lang_path(idx_path, lang).lstrip("/") + "index.html"] = K.page(
-                    site_key, lang, idx_path, label + " · " + SITE_TITLES[site_key][0 if lang == "zh" else 1],
-                    "%s — %d 篇" % (label, len(group)) if lang == "zh" else "%s — %d entries" % (label, len(group)),
-                    body)
     if defer_finish:
         return files, paths
     return finish_site(site_key, files, paths)
@@ -3150,9 +3546,11 @@ def main():
         home = HD.home_main(lang, records, IMAGES)
         if home:
             home_body, home_og = home
-            home_desc = ("每天一张画、一张照片、历史上的今天与一节短课；从图像进入历史，也从技法进入观看。"
+            portal = portal_section(lang)
+            home_body = inject_after_first_daily(home_body, portal)
+            home_desc = ("每天一张画、一张照片、历史上的今天与一节短课；下方按维度直达摄影史、学拍照、绘画史、学画画与 AI 画图全站内容。"
                          if lang == "zh" else
-                         "A painting, a photograph, an on-this-day page and a short lesson every day; enter history through images and technique through looking.")
+                         "A painting, a photograph, an on-this-day page and a short lesson every day; below, direct multi-dimensional doors into photography, painting and AI image sites.")
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
                 "main", lang, "/", "尘画" if lang == "zh" else "Frame & Grain",
                 home_desc, home_body, extra_head=HD.HOME_HEAD, image=home_og)
