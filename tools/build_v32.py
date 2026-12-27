@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sitekit as K  # noqa: E402
 import home_daily as HD  # noqa: E402
+import home_atlas as HA  # noqa: E402
 
 ROOT = K.ROOT
 RELEASE = ROOT / "workspace" / "release"
@@ -1667,49 +1668,19 @@ def build_ai_site():
                    K.esc("进入 AI 影像库" if lang == "zh" else "Enter the AI image archive"),
                    K.esc("先看方法" if lang == "zh" else "Start with methods")))
         course_intro = course_stages()
-        body = ('<main class="hd ai-home">%s<div class="s-main ai-main">'
-                '<h2 id="course">%s</h2><p class="s-lede">%s</p>'
-                '<div class="course-mini">%s</div>'
-                '<p class="hd-actions"><a class="hd-btn gold" href="%s">%s</a></p>'
-                '<p class="s-note">%s</p>'
-                '<h2 id="kb">%s</h2><div class="s-grid">%s</div>'
-                '<h2 id="methods">%s</h2><div class="s-grid">%s</div>'
-                '<h2>%s</h2><div class="s-grid">%s</div>'
-                '<h2>%s</h2><div class="s-grid">%s</div>'
-                '<p class="s-note"><a href="https://aiera.chenhua.net/%s">%s</a></p></div></main>'
-                % (hero,
-                   K.esc("AI 画图课程" if lang == "zh" else "The AI image course"),
-                   K.esc(K.pick(course_intro, "intro", lang, "")),
-                   "".join('<a class="course-mini-card" href="%s#stage-%d"><span class="cm-no">%d</span>'
-                           '<span class="cm-title">%s</span><span class="cm-count">%s</span></a>'
-                           % (K.esc(K.lang_path("/course/", lang)), s["n"], s["n"],
-                              K.esc(K.pick(s, "title", lang, "")),
-                              K.esc("%d 课" % s["lessons"] if lang == "zh" else "%d lessons" % s["lessons"]))
-                           for s in course_intro["stages"]),
-                   K.esc(K.lang_path("/course/", lang)),
-                   K.esc("查看学习地图" if lang == "zh" else "View the course map"),
-                   K.esc("从方法到作品：把提示词、失败与可复现边界一起放在台面上；本页只讲方法与声明，具体影像、提示词与配方在 AI 影像库。"
-                         if lang == "zh" else
-                         "From method to image: prompts, failures, and the limits of reproducibility, laid out in the open; images, prompts and recipes live in the AI archive."),
-                   "词条库 · 速查" if lang == "zh" else "Reference · quick lookup",
-                   "".join('<a class="s-card" href="%s"><div class="c"><b>%s</b><span>%s</span></div></a>'
-                           % (K.esc(K.lang_path("/%s/" % sec, lang)), K.esc(AI_KB[sec][0 if lang == "zh" else 1]),
-                              K.esc("%d 篇" % len(kb[sec]) if lang == "zh" else "%d items" % len(kb[sec])))
-                           for sec in AI_KB_ORDER if sec != "course" and kb[sec]),
-                   "方法" if lang == "zh" else "Methods", ai_article_cards("methods", methods, lang),
-                   "配方" if lang == "zh" else "Recipes",
-                   "".join(ai_card(K.lang_path("/recipes/%s.html" % it["meta"]["id"], lang),
-                                   ai_title(it["meta"], lang).replace(" · 配方", "").replace(" · Recipe", ""),
-                                   ai_dek(it["meta"], lang), ai_recipe_image(it["meta"]),
-                                   alt=clean_alt(K.pick(it["meta"], "image_alt", lang, "")) or ai_title(it["meta"], lang))
-                           for it in recipes),
-                   "随笔、故事与比较" if lang == "zh" else "Essays, stories and comparisons",
-                   ai_article_cards("essays", essays, lang) + ai_article_cards("stories", stories, lang) + ai_article_cards("compare", compares, lang),
-                   "来源与复现记录" if lang == "zh" else "Provenance records",
-                   ai_article_cards("provenance", provs, lang)))
+        body, ai_og = HA.home_ai(
+            lang, images, series, recipes, methods, essays, stories, compares, provs,
+            kb, lessons, course_intro["stages"], stats, feature, hero_link, kb_count)
         files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
-            "ai", lang, "/", title, desc, body,
-            extra_head='<link rel="stylesheet" href="/assets/home.css?v=%s">' % K.BUILD_ID)
+            "ai", lang, "/", title, desc, body, extra_head=HD.HOME_HEAD, image=ai_og)
+        atlas_body = HA.page_ai_atlas_html(lang, course_intro["stages"], lessons)
+        files[K.lang_path("/atlas/", lang).lstrip("/") + "index.html"] = K.page(
+            "ai", lang, "/atlas/", "AI 方法图谱" if lang == "zh" else "AI method atlas",
+            "9 个阶段、89 节课与从方法到作品的 6 步流程。" if lang == "zh"
+            else "Nine stages, 89 lessons and the six-step method-to-work flow.",
+            atlas_body, extra_head=HD.HOME_HEAD)
+        if "/atlas/" not in paths:
+            paths.append("/atlas/")
 
         for section, items, zh, en in (
                 ("methods", methods, "方法", "Methods"),
@@ -1982,19 +1953,13 @@ def build_aiera_site():
                                        "/assets/img/%s.jpg" % it["meta"]["cover"] if it["meta"].get("cover") else "",
                                        alt=ai_title(it["meta"], lang))
                                for it in series)
-        body = ('<main class="s-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
-                '<p class="s-lede">%s</p><p class="s-note">%s</p>'
-                '<h2>%s</h2><div class="s-grid">%s</div>'
-                '<h2>%s</h2><div class="s-grid">%s</div>'
-                '<p class="s-note"><a href="https://ai.chenhua.net/%s">%s</a></p></main>'
-                % (AI_ARCHIVE_KICKER[0 if lang == "zh" else 1], K.esc(title), K.esc(count),
-                   K.esc("本库只收 AI 生成图像。每张图都有模型、日期、提示词、负向提示词与许可；不进入摄影史或绘画史序列。" if lang == "zh"
-                         else "This archive holds AI-generated images only. Each image names its model, date, prompt, negative prompt and licence; none enters the photography or painting history sequences."),
-                   "系列" if lang == "zh" else "Series", series_cards,
-                   "全部记录" if lang == "zh" else "All records", image_cards(lang),
-                   "en/" if lang == "en" else "",
-                   "阅读方法与声明" if lang == "zh" else "Read methods and disclosure"))
-        files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page("aiera", lang, "/", title, desc, body)
+        feature_meta = images[0]["meta"] if images else {}
+        hero_img = feature_meta.get("image", "")
+        hero_title = K.pick(feature_meta, "alt", lang, "") or ai_title(feature_meta, lang) if feature_meta else title
+        body = HA.wrap_aiera_home(lang, series_cards, image_cards(lang), len(series), len(images),
+                                  hero_img, hero_title)
+        files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
+            "aiera", lang, "/", title, desc, body, extra_head=HD.HOME_HEAD)
 
         records_body = ('<main class="s-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
                         '<p class="s-lede">%s</p><div class="s-grid">%s</div></main>'
@@ -2269,23 +2234,47 @@ def build_records(records):
             title = SITE_TITLES.get(site_key, (K.site_meta(site_key)["zh"], K.site_meta(site_key)["en"]))[0 if lang == "zh" else 1]
             desc = ("%s 世纪的绘画、照片与器物记录" if lang == "zh" else "Painting, photograph and object records of the %s century") % site_key.replace("century", "")
             # The century landing page is a curated entry point, not a dump of
-            # every record. Keep it small and point readers to the paginated
-            # catalogue; this also keeps the four large century sites fast.
-            latest = list(reversed(items))[:36]
-            cards = "".join(card_html(r, lang, site_key) for r in latest)
-            body = ('<main class="s-main"><div class="s-kicker">%s</div>'
-                    '<h1 class="s-title">%s</h1><p class="s-lede">%s</p>'
-                    '<p class="s-note">%s</p>'
-                    '<h2>%s</h2><div class="s-grid">%s</div>'
-                    '<p class="s-note"><a class="s-btn" href="%s">%s</a></p></main>'
-                    % ("记录层" if lang == "zh" else "Record layer", K.esc(title),
-                       K.esc("%d 条记录 · 最近入藏" % len(items) if lang == "zh" else "%d records · recently added" % len(items)),
-                       K.esc("本页只展示最近 36 条；完整目录按 60 条一页分页，避免一次加载数千张图。" if lang == "zh"
-                             else "This page shows the latest 36 records only; the full catalogue is paginated at 60 records per page instead of loading thousands of images at once."),
-                       "最近记录" if lang == "zh" else "Recent records", cards,
-                       K.esc(K.lang_path("/records/", lang)),
-                       "进入完整目录（%d 页）" % page_count if lang == "zh" else "Open the full catalogue (%d pages)" % page_count))
-            files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(site_key, lang, "/", title, desc, body)
+            # every record. Fold repeated "related historical images" into one
+            # series card, then point readers to the paginated catalogue.
+            seen = {}
+            groups = []
+            def _record_group_key(title):
+                mrel = re.search(r"^(.+?)(?:：|:\s*)\s*(?:相关历史影像|related historical images?)$", title, re.I)
+                if mrel:
+                    return "related:" + mrel.group(1).strip()
+                return "title:" + title.strip()
+            for rec in reversed(items):
+                rtitle = record_title(rec["meta"], lang)
+                key = _record_group_key(rtitle)
+                if key in seen:
+                    groups[seen[key]]["count"] += 1
+                    continue
+                entry = {"rec": rec, "count": 1}
+                seen[key] = len(groups)
+                groups.append(entry)
+                if len(groups) >= 36:
+                    break
+            card_list = []
+            for entry in groups:
+                ch = card_html(entry["rec"], lang, site_key)
+                if entry["count"] > 1:
+                    badge = ('<em class="rec-multi">%s</em>'
+                             % K.esc(("×%d 同题" % entry["count"]) if lang == "zh"
+                                     else ("×%d related" % entry["count"])))
+                    ch = ch.replace('<div class="c">', '<div class="c">' + badge, 1)
+                card_list.append(ch)
+            cards = "".join(card_list)
+            newest = groups[0]["rec"] if groups else (items[-1] if items else None)
+            hero_img = hero_title = ""
+            if newest:
+                hero_title = record_title(newest["meta"], lang)
+                image, thumb = image_url(newest, century_of(newest["meta"]))
+                hero_img = thumb or image
+            bins = HA.record_home_bins(site_key, items, lang)
+            body = HA.record_home(lang, site_key, title, len(items), page_count, bins,
+                                  cards, hero_img, hero_title)
+            files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
+                site_key, lang, "/", title, desc, body, extra_head=HD.HOME_HEAD)
 
             # Paginated catalogue. Page 1 keeps the historical /records/ URL;
             # later pages live at /records/p2/, /records/p3/ ...
@@ -2863,8 +2852,13 @@ AI_PORTAL_DIMS = {
 }
 
 
-def portal_section(lang):
-    """Main-site knowledge portal: direct multi-dimensional doors into all content sites."""
+def portal_section(lang, embedded=False):
+    """Main-site knowledge portal: direct multi-dimensional doors into all content sites.
+
+    ``embedded=True`` returns the five volume cards only, for the new atlas index
+    band; the full-width standalone block remains available for callers that
+    still want it.
+    """
     zh = lang == "zh"
     cards = []
     order = ["photo", "photography", "paint", "painting", "ai"]
@@ -2933,16 +2927,19 @@ def portal_section(lang):
                K.esc(blurb), "".join(dim_html), K.esc(site_url), K.esc(go_label)))
     if not cards:
         return ""
+    grid = '<div class="portal-grid">%s</div>' % "".join(cards)
+    if embedded:
+        return grid
     return (
         '<section class="hd-sec hd-portal" id="explore">'
         '<div class="hd-sec-head"><h2>%s</h2><span class="more">%s</span></div>'
-        '<p class="hd-note">%s</p><div class="portal-grid">%s</div></section>'
+        '<p class="hd-note">%s</p>%s</section>'
         % (K.esc("探索知识分站 · 多维入口" if zh else "Explore the knowledge sites"),
            K.esc("每个分站均覆盖全站内容" if zh else "Every site covers its full contents"),
            K.esc("摄影史、学拍照、绘画史、学画画与 AI 画图；点开任一维度即可看到该类的全部条目。"
                  if zh else
                  "Photography history, learn photography, painting history, learn to paint and the AI image guide; open any dimension for its complete index."),
-           "".join(cards)))
+           grid))
 
 
 def section_hub_pages(site_key, lang, section, by_type, total, course_count, title):
@@ -3002,15 +2999,15 @@ def section_hub_pages(site_key, lang, section, by_type, total, course_count, tit
     return files
 
 
-def build_home_body(site_key, lang, records):
+def build_home_body(site_key, lang, records, index_html="", total=0, course_count=0):
     if site_key == "paint":
-        return HD.home_paint(lang, records, IMAGES)
+        return HA.home_paint(lang, records, IMAGES, index_html, total, course_count)
     if site_key == "painting":
-        return HD.home_painting(lang, records, IMAGES, RECORD_INDEX)
+        return HA.home_painting(lang, records, IMAGES, RECORD_INDEX, index_html, total, course_count)
     if site_key == "photo":
-        return HD.home_photo(lang, records, IMAGES)
+        return HA.home_photo(lang, records, IMAGES, index_html, total, course_count)
     if site_key == "photography":
-        return HD.home_photography(lang, records, IMAGES)
+        return HA.home_photography(lang, records, IMAGES, index_html, total, course_count)
     return None
 
 
@@ -3042,11 +3039,10 @@ def build_content_site(site_key, repo, section, types, label_zh, label_en, recor
         paths.append("/%s/%s/" % (section, type_key))
     for lang in ("zh", "en"):
         title = SITE_TITLES[site_key][0 if lang == "zh" else 1]
-        home = build_home_body(site_key, lang, records or []) if records else None
+        index_html = "".join(_dimension_groups(site_key, lang, by_type, len(items), course_count))
+        home = build_home_body(site_key, lang, records or [], index_html, len(items), course_count) if records else None
         if home:
             body, og = home
-            directory = site_directory_section(site_key, lang, by_type, len(items), course_count)
-            body = inject_after_first_daily(body, directory)
             desc = HOME_DESCS[site_key][0 if lang == "zh" else 1]
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
                 site_key, lang, "/", title, desc, body, extra_head=HD.HOME_HEAD, image=og)
@@ -3069,6 +3065,25 @@ def build_content_site(site_key, repo, section, types, label_zh, label_en, recor
                        K.esc("%d 篇" % len(items) if lang == "zh" else "%d articles" % len(items)),
                        "".join(cards), century_cards(lang)))
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(site_key, lang, "/", title, first_para("", lang) or title, body)
+        # Full atlas pages referenced from the new five-band homepages.
+        if site_key in ("paint", "painting", "photography"):
+            if site_key == "paint":
+                apath = "/history/atlas/"
+                atitle = "绘画史图谱" if lang == "zh" else "Painting atlas"
+                abody = HA.page_paint_atlas_html(lang, IMAGES)
+            elif site_key == "painting":
+                apath = "/craft/atlas/"
+                atitle = "学画画学习图谱" if lang == "zh" else "Learning atlas"
+                abody = HA.page_painting_atlas_html(lang)
+            else:
+                apath = "/craft/atlas/"
+                atitle = "学拍照工艺图谱" if lang == "zh" else "Craft atlas"
+                abody = HA.page_photography_atlas_html(lang)
+            files[K.lang_path(apath, lang).lstrip("/") + "index.html"] = K.page(
+                site_key, lang, apath, "%s · %s" % (title, atitle),
+                "%s — %s" % (title, atitle), abody, extra_head=HD.HOME_HEAD)
+            if apath not in paths:
+                paths.append(apath)
         # Real section hubs: /<section>/ (all dimension groups) and
         # /<section>/<type>/ (complete list for that dimension).
         files.update(section_hub_pages(site_key, lang, section, by_type, len(items),
@@ -3552,18 +3567,25 @@ def main():
         ("photography", "学拍照", "Learn Photography", "工艺、曝光、冲洗与数字工作流"),
         ("ai", "AI 画图", "AI Images", "生成方法、配方与声明"),
     ]
+    main_ai_lessons = len(course_lessons())
+    main_ai_kb = sum(len(ai_load(sec)) for sec in AI_KB_ORDER if sec != "course")
     for lang in ("zh", "en"):
-        home = HD.home_main(lang, records, IMAGES)
+        portal = portal_section(lang, embedded=True)
+        home = HA.home_main(lang, records, IMAGES, portal, SITE_SUMMARY, main_ai_lessons, main_ai_kb)
         if home:
             home_body, home_og = home
-            portal = portal_section(lang)
-            home_body = inject_after_first_daily(home_body, portal)
-            home_desc = ("每天一张画、一张照片、历史上的今天与一节短课；下方按维度直达摄影史、学拍照、绘画史、学画画与 AI 画图全站内容。"
+            home_desc = ("每天一张画、一张照片、历史上的今天与一节短课；按时间、主题、问题或分站进入全站内容。"
                          if lang == "zh" else
-                         "A painting, a photograph, an on-this-day page and a short lesson every day; below, direct multi-dimensional doors into photography, painting and AI image sites.")
+                         "A painting, a photograph, an on-this-day page and a short lesson every day; enter the whole site by time, theme, question or volume.")
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
                 "main", lang, "/", "尘画" if lang == "zh" else "Frame & Grain",
                 home_desc, home_body, extra_head=HD.HOME_HEAD, image=home_og)
+            atlas_body = HA.page_main_atlas_html(lang, portal, SITE_SUMMARY, main_ai_lessons, main_ai_kb)
+            files[K.lang_path("/atlas/", lang).lstrip("/") + "index.html"] = K.page(
+                "main", lang, "/atlas/", "全站总图谱" if lang == "zh" else "Full site atlas",
+                "一条跨站时间轴、六条主题线、十二个问题路径与五册入口。" if lang == "zh"
+                else "One cross-site timeline, six themes, twelve question paths and five volumes.",
+                atlas_body, extra_head=HD.HOME_HEAD)
         else:
             grid = "".join(
                 '<a class="s-card" href="%s"><div class="c"><b>%s</b><span>%s</span></div></a>'
@@ -3631,7 +3653,7 @@ def main():
             if lang == "zh" else
             "Enter five image libraries by century or source; each door opens with a representative work selected for the day. Look first, then read the record.",
             body, extra_head='<link rel="stylesheet" href="/assets/home.css?v=%s">' % K.BUILD_ID)
-    finish_site("main", files, ["/", "/images/"] + today_paths)
+    finish_site("main", files, ["/", "/images/", "/atlas/"] + today_paths)
 
     report = {"record_sites": counts, "records": len(records)}
     (DATA / "v32-build.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
