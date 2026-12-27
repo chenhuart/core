@@ -100,12 +100,13 @@ def _image(images, rid, meta=None):
         marker = "/images/%s/" % cent
         if marker in target:
             rel = target.split(marker, 1)[1]
-            return ("https://%s.chenhua.net/%s" % (cent, rel),
-                    "https://%s.chenhua.net/thumbs/%s" % (cent, rel))
+            host = K.split_site_for_target(target) or cent
+            base = "https://%s.chenhua.net" % host
+            return (base + "/" + rel, base + "/thumbs/" + rel)
     if meta:
         src = str(meta.get("image") or "").strip()
         if src.startswith("/") or (src.startswith("https://") and "chenhua.net/" in src):
-            return src, ""
+            return K.rewrite_legacy_url(src), ""
     return "", ""
 
 
@@ -124,9 +125,9 @@ def _thumbs(url):
 
 def _rec_href(meta, collection, lang):
     kind = "painting" if collection == "paintings" else "photo"
-    cent = _century_of(meta)
+    site = K.record_site(meta, collection)
     prefix = "/en" if lang == "en" else ""
-    return "https://%s.chenhua.net%s/%s/%s.html" % (cent, prefix, kind, meta.get("id"))
+    return "https://%s.chenhua.net%s/%s/%s.html" % (site, prefix, kind, meta.get("id"))
 
 
 def _title(meta, lang, fallback=""):
@@ -199,8 +200,8 @@ def calendar_days(lang="zh"):
         days.append({
             "d": mmdd,
             "t": H.unescape(en if lang == "en" else zh).strip(),
-            "u": H.unescape(href).strip(),
-            "i": H.unescape(img).strip(),
+            "u": K.rewrite_legacy_url(H.unescape(href).strip()),
+            "i": K.rewrite_legacy_url(H.unescape(img).strip()),
             "m": [H.unescape(title).strip()] if title else [],
         })
     return days

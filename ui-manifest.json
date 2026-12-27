@@ -1,6 +1,6 @@
 {
  "version": "v3.4",
- "build_id": "20261203i",
+ "build_id": "20261227n",
  "nav": [
   {
    "key": "main",
@@ -190,26 +190,47 @@
    "tagline_en": "Painting and objects before 1800",
    "domain": "pre19century.chenhua.net"
   },
-  "19century": {
-   "zh": "19 世纪影像",
-   "en": "19th-Century Images",
-   "tagline_zh": "1800–1899",
-   "tagline_en": "1800–1899",
-   "domain": "19century.chenhua.net"
+  "paint19c": {
+   "zh": "19 世纪绘画",
+   "en": "19th-Century Paintings",
+   "tagline_zh": "1800–1899 · 绘画档案",
+   "tagline_en": "1800–1899 · painting archive",
+   "domain": "paint19c.chenhua.net"
   },
-  "20century": {
-   "zh": "20 世纪影像",
-   "en": "20th-Century Images",
-   "tagline_zh": "1900–1999",
-   "tagline_en": "1900–1999",
-   "domain": "20century.chenhua.net"
+  "photo19c": {
+   "zh": "19 世纪摄影",
+   "en": "19th-Century Photography",
+   "tagline_zh": "1800–1899 · 摄影档案",
+   "tagline_en": "1800–1899 · photography archive",
+   "domain": "photo19c.chenhua.net"
   },
-  "21century": {
-   "zh": "21 世纪影像",
-   "en": "21st-Century Images",
-   "tagline_zh": "2000–2026",
-   "tagline_en": "2000–2026",
-   "domain": "21century.chenhua.net"
+  "paint20c": {
+   "zh": "20 世纪绘画",
+   "en": "20th-Century Paintings",
+   "tagline_zh": "1900–1999 · 绘画档案",
+   "tagline_en": "1900–1999 · painting archive",
+   "domain": "paint20c.chenhua.net"
+  },
+  "photo20c": {
+   "zh": "20 世纪摄影",
+   "en": "20th-Century Photography",
+   "tagline_zh": "1900–1999 · 摄影档案",
+   "tagline_en": "1900–1999 · photography archive",
+   "domain": "photo20c.chenhua.net"
+  },
+  "paint21c": {
+   "zh": "21 世纪绘画",
+   "en": "21st-Century Paintings",
+   "tagline_zh": "2000–2026 · 绘画档案（筹建中）",
+   "tagline_en": "2000–2026 · painting archive (in progress)",
+   "domain": "paint21c.chenhua.net"
+  },
+  "photo21c": {
+   "zh": "21 世纪摄影",
+   "en": "21st-Century Photography",
+   "tagline_zh": "2000–2026 · 摄影档案",
+   "tagline_en": "2000–2026 · photography archive",
+   "domain": "photo21c.chenhua.net"
   },
   "aiera": {
    "zh": "AI 影像库",

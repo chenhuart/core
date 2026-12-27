@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """v3.2 static site builder.
 
-Reads the three content repos, assigns records to century sites, renders
-11 sites in Chinese and English, and writes workspace/release/<site>/.
+Reads the three content repos, assigns records to the 14 public sites
+(including split century painting/photo archives), renders Chinese/English
+pages, and writes workspace/release/<site>/.
 """
 import json
 import os
@@ -29,7 +30,7 @@ PHOTO = ROOT / "repos" / "photography-history-and-craft"
 AI = ROOT / "repos" / "ai-image-generation-guide"
 CORE = ROOT / "repos" / "core"
 
-RECORD_SITES = ("pre19century", "19century", "20century", "21century", "aiera")
+RECORD_SITES = ("pre19century", "paint19c", "photo19c", "paint20c", "photo20c", "paint21c", "photo21c", "aiera")
 LEGAL_RECORD_DATA = {}
 LEGAL_CONTENT_ENTRIES = {}
 CONTENT_SITES = ("main", "paint", "painting", "photo", "photography", "ai")
@@ -375,7 +376,15 @@ def year_of(meta):
 
 
 def century_of(meta):
+    """Legacy storage bucket (pre19/19/20/21century) used by preview-images."""
     return K.century_of(meta)
+
+
+def record_site(rec):
+    """Public record-site key (paint19c/photo19c, ...)."""
+    if rec["collection"] == "links":
+        return "photo"
+    return K.record_site(rec["meta"], rec["collection"])
 
 
 def record_kind(collection):
@@ -398,15 +407,25 @@ def image_url(rec, century=None):
     rid = meta["id"]
     hit = IMAGES.get(rid)
     if hit:
-        cent = hit.get("century") or century
+        cent = hit.get("century") or century or century_of(meta)
         target = hit["target"].replace("\\", "/")
         marker = "/images/%s/" % cent
         if marker in target:
             rel = target.split(marker, 1)[1]
-            return "https://%s.chenhua.net/%s" % (cent, rel), "https://%s.chenhua.net/thumbs/%s" % (cent, rel)
+            host = K.split_site_for_target(target)
+            if not host:
+                suffix = {"19century": "19c", "20century": "20c", "21century": "21c"}.get(cent)
+                if cent == "pre19century":
+                    host = "pre19century"
+                elif suffix:
+                    host = ("paint" if rel.startswith("paintings/") else "photo") + suffix
+                else:
+                    host = cent
+            base = "https://%s.chenhua.net" % host
+            return base + "/" + rel, base + "/thumbs/" + rel
     src = str(rec["meta"].get("image") or "").strip()
     if src.startswith("/") or (src.startswith("https://") and "chenhua.net/" in src):
-        return src, ""
+        return K.rewrite_legacy_url(src), ""
     return "", ""
 
 
@@ -826,8 +845,8 @@ def card_html(rec, lang, site_key):
     title = record_title(meta, lang)
     year = (str(year_of(meta)) if lang == "en" and year_of(meta)
             else meta.get("date_label") or year_of(meta) or "")
-    image, thumb = image_url(rec, century_of(meta))
-    href = K.origin("photo" if rec["collection"] == "links" else century_of(meta)) + K.lang_path(record_path(rec), lang)
+    image, thumb = image_url(rec)
+    href = K.origin(record_site(rec)) + K.lang_path(record_path(rec), lang)
     if image:
         img = '<img src="%s" alt="%s" loading="lazy" decoding="async">' % (K.esc(thumb or image), K.esc(title))
     else:
@@ -2168,8 +2187,7 @@ def date_en(meta):
 
 def record_page(rec, lang, all_records):
     meta = rec["meta"]
-    century = century_of(meta)
-    site_key = "photo" if rec["collection"] == "links" else century
+    site_key = record_site(rec)
     path = record_path(rec)
     title = record_title(meta, lang)
     title_en = clean_title(meta.get("title_en") or title)
@@ -2177,7 +2195,7 @@ def record_page(rec, lang, all_records):
         desc = " · ".join(str(x) for x in [str(year_of(meta) or ""), meta_en(meta, "creator")] if x)
     else:
         desc = K.pick(meta, "date_label", lang) + " · " + K.pick(meta, "creator", lang)
-    image, thumb = image_url(rec, century)
+    image, thumb = image_url(rec)
     body_text = re.sub(r"!\[.*?\]\([^)]*\)\s*", "", rec["body"], flags=re.S).strip()
     note = body_text if lang == "zh" else ""
     if lang == "en":
@@ -2216,11 +2234,11 @@ def record_page(rec, lang, all_records):
     actions.append('<a class="s-btn gold" href="%s">%s</a>' % (
         K.esc(K.origin(site_key) + K.lang_path("/records/" if rec["collection"] != "links" else "/", lang)),
         "Back to the century" if lang == "en" else "返回本世纪"))
-    related = [r for r in all_records if r is not rec and r["collection"] == rec["collection"] and century_of(r["meta"]) == century][:4]
+    related = [r for r in all_records if r is not rec and r["collection"] == rec["collection"] and record_site(r) == site_key][:4]
     related_html = ""
     if related:
         related_html = ('<section class="s-related"><h2>%s</h2><div class="s-grid">%s</div></section>'
-                        % ("同世纪记录" if lang == "zh" else "More from this century",
+                        % ("同馆记录" if lang == "zh" else "More from this archive",
                            "".join(card_html(r, lang, site_key) for r in related)))
     ld = {
         "@context": "https://schema.org",
@@ -2266,7 +2284,7 @@ def build_records(records):
     for rec in records:
         if rec["collection"] in ("links", "stories"):
             continue
-        rec["_century"] = century_of(rec["meta"])
+        rec["_century"] = record_site(rec)
         if rec["_century"] in by_site:
             by_site[rec["_century"]].append(rec)
     for site_key, items in by_site.items():
@@ -2276,8 +2294,11 @@ def build_records(records):
         page_size = 60
         page_count = max(1, (len(items) + page_size - 1) // page_size)
         for lang in ("zh", "en"):
-            title = SITE_TITLES.get(site_key, (K.site_meta(site_key)["zh"], K.site_meta(site_key)["en"]))[0 if lang == "zh" else 1]
-            desc = ("%s 世纪的绘画、照片与器物记录" if lang == "zh" else "Painting, photograph and object records of the %s century") % site_key.replace("century", "")
+            site_meta = K.site_meta(site_key)
+            title = site_meta["zh"] if lang == "zh" else site_meta["en"]
+            desc = ("%s：按年代与来源浏览记录，含图像、作者、馆藏与许可信息。" % title
+                    if lang == "zh" else
+                    "%s: browse records by period and source with images, creators, collections and licences." % title)
             # The century landing page is a curated entry point, not a dump of
             # every record. Fold repeated "related historical images" into one
             # series card, then point readers to the paginated catalogue.
@@ -2313,10 +2334,10 @@ def build_records(records):
             hero_img = hero_title = ""
             if newest:
                 hero_title = record_title(newest["meta"], lang)
-                image, thumb = image_url(newest, century_of(newest["meta"]))
+                image, thumb = image_url(newest)
                 hero_img = thumb or image
             def _bin_img(rec):
-                im, th = image_url(rec, century_of(rec["meta"]))
+                im, th = image_url(rec)
                 return th or im or ""
 
             bins = HA.record_home_bins(site_key, items, lang, img_fn=_bin_img)
@@ -2474,7 +2495,7 @@ def figure_html(fig, lang):
     rec = RECORD_INDEX.get(str(fig.get("record") or ""))
     if not rec:
         return ""
-    image, thumb = image_url(rec, century_of(rec["meta"]))
+    image, thumb = image_url(rec)
     if not image:
         return ""
     caption = clean_caption(fig.get("caption_" + lang) or fig.get("caption_zh") or "")
@@ -2486,7 +2507,7 @@ def figure_html(fig, lang):
     if lang == "en" and rec and (not credit or re.search(r"[\u4e00-\u9fff]", credit)):
         credit = rec["meta"].get("image_credit_en") or " · ".join(
             str(x) for x in [meta_en(rec["meta"], "source_short"), meta_en(rec["meta"], "license")] if x)
-    record_url = K.origin(century_of(rec["meta"])) + K.lang_path(record_path(rec), lang)
+    record_url = K.origin(record_site(rec)) + K.lang_path(record_path(rec), lang)
     return ('<figure class="k-figure" id="fig-%s"><a href="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>'
             '<figcaption>%s%s<a class="k-record-link" href="%s">%s</a></figcaption></figure>'
             % (K.esc(fig_id), K.esc(image), K.esc(thumb or image), K.esc(caption), K.esc(caption),
@@ -2586,7 +2607,7 @@ def article_page_v33(site_key, lang, section, type_key, item, all_items):
                 rec = RECORD_INDEX.get(rid)
                 if not rec:
                     continue
-                href = K.origin(century_of(rec["meta"])) + K.lang_path(record_path(rec), lang)
+                href = K.origin(record_site(rec)) + K.lang_path(record_path(rec), lang)
                 label = record_title(rec["meta"], lang)
             else:
                 href = K.lang_path("/%s/%s/%s.html" % (section, rtype, rid), lang)
@@ -3205,8 +3226,11 @@ def story_image(item_id, records_by_id):
     hit = IMAGES.get(item_id)
     if hit:
         cent = hit["century"]
-        rel = hit["target"].replace("\\", "/").split("/images/%s/" % cent, 1)[-1]
-        return "https://%s.chenhua.net/%s" % (cent, rel), "https://%s.chenhua.net/thumbs/%s" % (cent, rel)
+        target = hit["target"].replace("\\", "/")
+        rel = target.split("/images/%s/" % cent, 1)[-1]
+        host = K.split_site_for_target(target) or cent
+        base = "https://%s.chenhua.net" % host
+        return base + "/" + rel, base + "/thumbs/" + rel
     return "", ""
 
 
@@ -3277,7 +3301,7 @@ def story_page(story, lang, records_by_id):
                        or cap)
             href = ""
             if rec and rec["collection"] in ("photos", "paintings", "objects"):
-                href = K.origin(century_of(rec["meta"])) + K.lang_path(record_path(rec), lang)
+                href = K.origin(record_site(rec)) + K.lang_path(record_path(rec), lang)
             inner = ('<img src="%s" alt="%s" loading="lazy" decoding="async"><div class="c"><b>%s</b></div>'
                      % (K.esc(th or img), K.esc(cap), K.esc(cap))) if img else ('<div class="c"><b>%s</b></div>' % K.esc(cap))
             items.append('<a class="s-card" href="%s">%s</a>' % (K.esc(href), inner) if href else '<div class="s-card">%s</div>' % inner)
@@ -3334,7 +3358,7 @@ def _library_pick(items, salt):
     """A deterministic daily image pick for a collection card."""
     candidates = []
     for rec in items:
-        image, _thumb = image_url(rec, century_of(rec["meta"]))
+        image, _thumb = image_url(rec)
         if image:
             candidates.append(rec)
     if not candidates:
@@ -3362,7 +3386,7 @@ def _library_card(site_key, lang, count, rec=None, ai_meta=None):
             image = "https://aiera.chenhua.net" + image
         alt = K.pick(ai_meta, "alt", lang, title)
     elif rec:
-        image, _thumb = image_url(rec, century_of(rec["meta"]))
+        image, _thumb = image_url(rec)
         alt = record_title(rec["meta"], lang) or title
     pic = ('<img class="lib-card-img" src="%s" alt="%s" loading="eager" decoding="async">'
            % (K.esc(image), K.esc(alt))) if image else '<span class="lib-card-img lib-card-fallback"></span>'
@@ -3709,7 +3733,7 @@ def main():
                 rec = library_picks.get(key)
                 if not rec:
                     continue
-                src, _thumb = image_url(rec, century_of(rec["meta"]))
+                src, _thumb = image_url(rec)
                 alt = record_title(rec["meta"], lang)
             if src:
                 hero_pics.append((src, alt))
@@ -3722,18 +3746,18 @@ def main():
                 '<div class="hd-kicker">%s</div><h1>%s</h1>'
                 '<p class="hd-dek">%s</p><div class="hd-meta"><span>%s</span></div>'
                 '</div></section>'
-                % (hero_media, K.esc("INDEX · FIVE COLLECTIONS"),
+                % (hero_media, K.esc("INDEX · EIGHT COLLECTIONS"),
                    K.esc("图片库" if lang == "zh" else "Image Library"),
-                   K.esc("按世纪与来源进入。每个入口都用一张当日选取的代表影像作为封面。" if lang == "zh"
-                         else "Enter by century or source. Each door uses a representative image selected for the day."),
-                   K.esc("5 个影像库 · 每天更换封面" if lang == "zh" else "5 collections · new covers each day")))
+                   K.esc("按世纪与媒介进入。每个入口都用一张当日选取的代表影像作为封面。" if lang == "zh"
+                         else "Enter by century and medium. Each door uses a representative image selected for the day."),
+                   K.esc("8 个影像库 · 每天更换封面" if lang == "zh" else "8 collections · new covers each day")))
         body = ('<main class="hd lib-home">%s<div class="s-main lib-main">'
                 '<div class="lib-grid">%s</div></div></main>' % (hero, lib))
         files[K.lang_path("/images/", lang).lstrip("/") + "index.html"] = K.page(
             "main", lang, "/images/", "图片库" if lang == "zh" else "Image Library",
-            "按世纪与来源进入五个影像库；每个入口以一张当日选取的代表作品为封面，先看图像，再读记录。"
+            "按世纪与媒介进入八个影像库；每个入口以一张当日选取的代表作品为封面，先看图像，再读记录。"
             if lang == "zh" else
-            "Enter five image libraries by century or source; each door opens with a representative work selected for the day. Look first, then read the record.",
+            "Enter eight image libraries by century and medium; each door opens with a representative work selected for the day. Look first, then read the record.",
             body, extra_head='<link rel="stylesheet" href="/assets/home.css?v=%s">' % K.BUILD_ID)
     finish_site("main", files, ["/", "/images/", "/atlas/"] + today_paths)
 

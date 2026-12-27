@@ -11,7 +11,7 @@ import sitekit as K  # noqa: E402
 ROOT = K.ROOT
 RELEASE = ROOT / "workspace" / "release"
 SITES = list(K.SITE_META.keys())
-RECORD_SITES = {"pre19century", "19century", "20century", "21century", "aiera"}
+RECORD_SITES = set(K.RECORD_SITE_KEYS)
 
 NAV_RE = re.compile(r'<nav class="desknav"[^>]*>(.*?)</nav>', re.S)
 FOOT_RE = re.compile(r'<nav class="sf-nav"[^>]*>(.*?)</nav>', re.S)

@@ -2088,11 +2088,11 @@ def record_home_bins(site_key, items, lang, img_fn=None):
                    (1400, 1600, "1400–1599", "1400–1599"),
                    (1600, 1700, "1600–1699", "1600–1699"),
                    (1700, 1800, "1700–1799", "1700–1799")]
-    elif site_key == "19century":
+    elif site_key in ("paint19c", "photo19c"):
         buckets = [(y, y + 20, "%d–%d" % (y, y + 19), "%d–%d" % (y, y + 19)) for y in range(1800, 1900, 20)]
-    elif site_key == "20century":
+    elif site_key in ("paint20c", "photo20c"):
         buckets = [(y, y + 20, "%d–%d" % (y, y + 19), "%d–%d" % (y, y + 19)) for y in range(1900, 2000, 20)]
-    elif site_key == "21century":
+    elif site_key in ("paint21c", "photo21c"):
         buckets = [(2000, 2010, "2000–2009", "2000–2009"), (2010, 2020, "2010–2019", "2010–2019"),
                    (2020, 2027, "2020–2026", "2020–2026")]
     else:

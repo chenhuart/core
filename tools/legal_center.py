@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Legal & licensing centre for all 11 Frame & Grain sites.
+"""Legal & licensing centre for all 14 Frame & Grain sites.
 
 Generates a bilingual legal hub and six sub-pages for every site:
   /legal/  /legal/terms/  /legal/disclaimer/  /legal/copyright/
@@ -37,12 +37,15 @@ ALL_SITES = [
     ("photography", "学拍照", "Learn Photography"),
     ("ai", "AI 画图", "AI Images"),
     ("pre19century", "19 世纪前影像", "Pre-1900 Images"),
-    ("19century", "19 世纪影像", "19th-Century Images"),
-    ("20century", "20 世纪影像", "20th-Century Images"),
-    ("21century", "21 世纪影像", "21st-Century Images"),
+    ("paint19c", "19 世纪绘画", "19th-Century Paintings"),
+    ("photo19c", "19 世纪摄影", "19th-Century Photography"),
+    ("paint20c", "20 世纪绘画", "20th-Century Paintings"),
+    ("photo20c", "20 世纪摄影", "20th-Century Photography"),
+    ("paint21c", "21 世纪绘画", "21st-Century Paintings"),
+    ("photo21c", "21 世纪摄影", "21st-Century Photography"),
     ("aiera", "AI 影像库", "AI Image Archive"),
 ]
-RECORD_SITE_KEYS = ("pre19century", "19century", "20century", "21century", "aiera")
+RECORD_SITE_KEYS = ("pre19century", "paint19c", "photo19c", "paint20c", "photo20c", "paint21c", "photo21c", "aiera")
 KNOWLEDGE_SITE_KEYS = ("paint", "painting", "photo", "photography", "ai")
 
 LEGAL_DOCS = [
@@ -157,11 +160,11 @@ def _record_row(rec, lang, B, link_record=True):
     rights = B.meta_en(m, "rights_status") if lang == "en" else B.RIGHTS_ZH_NOTE.get(str(m.get("rights_status")), m.get("rights_status"))
     source_url = m.get("page_url") or m.get("source_url") or ""
     lurl = _license_url(license_name, m.get("license_url") or "")
-    century = B.century_of(m)
+    site_key = B.record_site(rec)
     record_href = ""
-    if century:
-        record_href = K.origin(century) + K.lang_path(B.record_path(rec), lang)
-    image, thumb = B.image_url(rec, century)
+    if site_key:
+        record_href = K.origin(site_key) + K.lang_path(B.record_path(rec), lang)
+    image, thumb = B.image_url(rec)
     return {
         "key": "record:" + str(m.get("id")),
         "id": str(m.get("id") or ""),

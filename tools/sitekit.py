@@ -55,6 +55,24 @@ FOOTER = MANIFEST["footer"]
 TABBAR = MANIFEST["tabbar"]
 SITE_META = MANIFEST["sites"]
 
+# Round 24 site split: 19/20/21 centuries are split into painting and photo
+# archives; pre19century stays a single pre-1800 archive.
+RECORD_SITE_KEYS = (
+    "pre19century", "paint19c", "photo19c", "paint20c", "photo20c",
+    "paint21c", "photo21c", "aiera",
+)
+SPLIT_SITE_PAIRS = {
+    "19century": ("paint19c", "photo19c"),
+    "20century": ("paint20c", "photo20c"),
+    "21century": ("paint21c", "photo21c"),
+}
+SPLIT_SITE_STORAGE = {
+    "paint19c": "19century", "photo19c": "19century",
+    "paint20c": "20century", "photo20c": "20century",
+    "paint21c": "21century", "photo21c": "21century",
+}
+LEGACY_RECORD_SITES = ("19century", "20century", "21century")
+
 SUN = ('<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
        'stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4'
        'M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
@@ -71,9 +89,12 @@ LEAF_BY_SITE = {
     "ai": "joy",
     "aiera": "proud",
     "pre19century": "think",
-    "19century": "calm",
-    "20century": "shy",
-    "21century": "sleepy",
+    "paint19c": "calm",
+    "photo19c": "curious",
+    "paint20c": "shy",
+    "photo20c": "surprised",
+    "paint21c": "sleepy",
+    "photo21c": "joy",
 }
 ICONS = {
     "home": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>',
@@ -148,7 +169,7 @@ def _active_key(site_key, path=""):
     p = path or "/"
     if site_key == "main" and (p.startswith("/images/") or p.startswith("/en/images/") or p in ("/images", "/en/images")):
         return "images"
-    return "images" if site_key in ("pre19century", "19century", "20century", "21century", "aiera") else site_key
+    return "images" if site_key in RECORD_SITE_KEYS else site_key
 
 
 def nav_html(site_key, lang, path=""):
@@ -212,7 +233,7 @@ def head_html(site_key, lang, path, title, description, extra_head="", og_type="
     # preconnect to the four most frequent image domains (audit P2-6):
     # the century sites whose record photos appear on every homepage.
     preconnect = "".join('<link rel="preconnect" href="https://%s.chenhua.net">\n' % d
-                         for d in ("19century", "20century", "21century", "pre19century"))
+                         for d in ("paint19c", "photo19c", "paint20c", "photo20c", "paint21c", "photo21c", "pre19century"))
     twitter_card = '<meta name="twitter:card" content="summary_large_image">\n' if image else ""
     return """<!doctype html>
 <html lang="%s" data-theme="dark" data-lang="%s">
@@ -468,6 +489,7 @@ def year_of(meta):
 
 
 def century_of(meta):
+    """Storage bucket (legacy century token) for preview-images and folders."""
     y = year_of(meta)
     if y is None:
         return "20century"
@@ -478,6 +500,49 @@ def century_of(meta):
     if y < 2000:
         return "20century"
     return "21century"
+
+
+def record_site(meta, collection="photos"):
+    """Public record-site key after the 19/20/21 painting/photo split."""
+    side = "paint" if collection in ("paintings", "painting") else "photo"
+    y = year_of(meta)
+    if y is None:
+        return side + "20c"
+    if y < 1800:
+        return "pre19century"
+    if y < 1900:
+        return side + "19c"
+    if y < 2000:
+        return side + "20c"
+    return side + "21c"
+
+
+def split_site_for_target(target):
+    """Map a workspace/images/<storage>/<kind>/... target to its public site key."""
+    text = str(target or "").replace("\\", "/")
+    m = re.search(r"/images/([^/]+)/([^/]+)/", text)
+    if not m:
+        return None
+    cent, kind = m.groups()
+    if cent == "pre19century":
+        return "pre19century"
+    suffix = {"19century": "19c", "20century": "20c", "21century": "21c"}.get(cent)
+    if not suffix:
+        return None
+    return ("paint" if kind == "paintings" else "photo") + suffix
+
+
+def rewrite_legacy_url(url):
+    """Rewrite a legacy 19/20/21century.chenhua.net URL to the new split host."""
+    s = str(url or "")
+    m = re.match(r"https?://(19century|20century|21century)\.chenhua\.net(/.*)?$", s)
+    if not m:
+        return s
+    old, path = m.group(1), m.group(2) or "/"
+    suffix = {"19century": "19c", "20century": "20c", "21century": "21c"}[old]
+    paint_prefixes = ("/painting/", "/en/painting/", "/paintings/", "/thumbs/paintings/")
+    host = ("paint" if path.startswith(paint_prefixes) else "photo") + suffix + ".chenhua.net"
+    return "https://" + host + path
 
 
 def load_en_records(paint, photo):

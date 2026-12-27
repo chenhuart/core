@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v3.2 build manifest: 11 sites, 15 active repos, asset and UI hashes."""
+"""v3.2 build manifest: 14 public sites, 18 active repos, asset and UI hashes."""
 import hashlib
 import json
 import subprocess
@@ -15,7 +15,8 @@ DATA = ROOT / "workspace" / "data"
 REPOS = [
     "painting-history-and-craft", "photography-history-and-craft", "ai-image-generation-guide",
     "core", "main", "paint", "painting", "photo", "photography", "ai",
-    "pre19century", "19century", "20century", "21century", "aiera",
+    "pre19century", "paint19c", "photo19c", "paint20c", "photo20c",
+    "paint21c", "photo21c", "aiera",
 ]
 
 
@@ -58,7 +59,7 @@ def main():
             "html": len(html),
             "zh_html": len(html) - len(en),
             "en_html": len(en),
-            "record_pages": len(record_pages) if site in ("pre19century", "19century", "20century", "21century", "aiera") else 0,
+            "record_pages": len(record_pages) if site in K.RECORD_SITE_KEYS else 0,
             "files": sum(1 for _ in base.rglob("*") if _.is_file()),
             "assets": assets,
         }
