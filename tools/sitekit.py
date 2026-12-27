@@ -283,10 +283,11 @@ def footer_html(site_key, lang, path=""):
     year = "2026"
     brand = "Frame &amp; Grain" if lang == "en" else "尘画"
     legal = "/en/legal/" if lang == "en" else "/legal/"
+    sources = "/en/legal/sources/" if lang == "en" else "/legal/sources/"
     return """<footer class="site-foot">
 <div class="sf-left">© %s %s · <a href="https://chenhua.net">chenhua.net</a></div>
 <nav class="sf-nav" aria-label="%s">%s</nav>
-<div class="sf-right"><a href="%s">%s</a></div>
+<div class="sf-right"><a href="%s">%s</a><span class="sep">·</span><a href="%s">%s</a></div>
 </footer>
 <nav class="tabbar site-tabbar" aria-label="%s">%s</nav>
 </div>
@@ -296,7 +297,8 @@ def footer_html(site_key, lang, path=""):
         year, brand,
         "Site navigation" if lang == "en" else "站内导航",
         footer_nav_html(site_key, lang, path),
-        legal, "Disclaimer" if lang == "en" else "免责条款",
+        sources, "Sources" if lang == "en" else "来源台账",
+        legal, "Legal & licences" if lang == "en" else "法律与许可",
         "Mobile navigation" if lang == "en" else "移动导航",
         tabbar_html(site_key, lang, path), BUILD_ID,
     )

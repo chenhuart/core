@@ -614,8 +614,8 @@ def paint_timeline_html(lang, images, full=False):
             '<span class="atl-tl-dek">%s</span></a></li>'
             % (esc(p["u"]), esc(p["years"] or str(i)), pic_cls, img, esc(p["t"]), esc(p["d"])))
     hint = ('<p class="atl-scroll-hint">%s</p>'
-            % esc("左右滑动看 14 个时期 · 点击进入时期页" if lang == "zh"
-                  else "Scroll sideways through 14 periods · open a period page"))
+            % esc("14 个时期一览 · 点击进入时期页" if lang == "zh"
+                  else "All 14 periods at a glance · open a period page"))
     return '<div class="atl-tl-wrap">%s<ol class="atl-tl atl-tl-paint">%s</ol></div>' % (
         "" if full else hint, "".join(nodes))
 
@@ -809,8 +809,8 @@ def photo_timeline_html(lang):
                    % (" is-on" if k == "all" else "", k, "true" if k == "all" else "false", esc(lbl))
                    for k, lbl in btns)
     hint = ('<p class="atl-scroll-hint">%s</p>'
-            % esc("可按线索筛选：技术 / 影像 / 机构 · 左右滑动看 16 个节点" if lang == "zh"
-                  else "Filter by thread: technology / image / institution · scroll sideways through 16 nodes"))
+            % esc("可按线索筛选：技术 / 影像 / 机构 · 16 个节点" if lang == "zh"
+                  else "Filter by thread: technology / image / institution · 16 nodes"))
     return (
         '<div class="atl-lane-filter" data-lane-scope><div class="atl-filter-row" role="group" aria-label="%s">%s</div>%s'
         '<div class="atl-pt-wrap"><div class="atl-pt" role="list">%s</div></div>'
@@ -906,8 +906,8 @@ def main_timeline_html(lang):
         '<p class="atl-scroll-hint">%s</p>'
         '<p class="atl-note atl-legend">%s</p>'
         % ("".join(cols),
-           esc("左右滑动：同一时段，上方看绘画，下方看摄影" if lang == "zh"
-               else "Scroll sideways: for each period, painting above and photography below"),
+           esc("同一时段并置：上方看绘画，下方看摄影" if lang == "zh"
+               else "Each period side by side: painting above, photography below"),
            esc("这是一条跨站对照轴：两站各有自己的完整时间轴，这里只把关键节点放在同一张桌子上。"
                if lang == "zh" else
                "This is a cross-site comparison axis; each site keeps its own full timeline, and only key landmarks meet here.")))
@@ -1992,7 +1992,7 @@ def home_main(lang, records, images, portal_html, summaries, ai_lessons, ai_kb):
         '<a href="%s">%s →</a></p>'
         % (portal_html, esc(_site_url("main", "/today/", lang)), esc(_ys("今日日历", "Today calendar", lang)),
            esc(_site_url("main", "/images/", lang)), esc(_ys("图片库", "Image library", lang)),
-           esc(_site_url("main", "/legal/", lang)), esc(_ys("免责条款", "Disclaimer", lang))))
+           esc(_site_url("main", "/legal/", lang)), esc(_ys("法律与许可", "Legal & licences", lang))))
     index = _band("05", _ys("全站总目 · 五册与 27 个维度", "Full index · five volumes and 27 dimensions", lang),
                   _ys("所有分站、所有维度、全部课程与档案入口都在这里；展开任一维度看到完整目录。",
                       "Every site, dimension, course and archive door is here; open any dimension for its complete index.", lang),

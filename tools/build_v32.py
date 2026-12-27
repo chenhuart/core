@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sitekit as K  # noqa: E402
 import home_daily as HD  # noqa: E402
 import home_atlas as HA  # noqa: E402
+import legal_center as LC  # noqa: E402
 
 ROOT = K.ROOT
 RELEASE = ROOT / "workspace" / "release"
@@ -28,6 +29,8 @@ AI = ROOT / "repos" / "ai-image-generation-guide"
 CORE = ROOT / "repos" / "core"
 
 RECORD_SITES = ("pre19century", "19century", "20century", "21century", "aiera")
+LEGAL_RECORD_DATA = {}
+LEGAL_CONTENT_ENTRIES = {}
 CONTENT_SITES = ("main", "paint", "painting", "photo", "photography", "ai")
 SITE_TITLES = {
     "paint": ("绘画史", "Painting History"),
@@ -996,13 +999,15 @@ def sitemap(site_key, paths):
 
 
 def finish_site(site_key, files, paths):
-    if "/legal/" not in paths:
-        paths = list(paths) + ["/legal/"]
+    # Legal centre + ledger pages must be in files before the sitemap is written.
+    legal_paths = LC.build_site_legal(site_key, files, sys.modules[__name__])
+    for lp in legal_paths:
+        if lp not in paths:
+            paths = list(paths) + [lp]
     files["robots.txt"] = "User-agent: *\nAllow: /\nSitemap: https://%s/sitemap.xml\n" % K.site_meta(site_key)["domain"]
     files["sitemap.xml"] = sitemap(site_key, paths)
     files[".nojekyll"] = ""
     files["CNAME"] = K.site_meta(site_key)["domain"] + "\n"
-    build_legal(site_key, files)
     build_404(site_key, files)
     write_site(site_key, files)
     build_assets(site_key)
@@ -1613,6 +1618,38 @@ def build_ai_site():
     kb_count = sum(len(v) for v in kb.values())
     lessons = course_lessons()
     lesson_count = len(lessons)
+    # Legal ledger entries: every knowledge-base / method / course item.
+    ai_entries = []
+
+    def _ai_urls(it):
+        out = []
+        for u in re.findall(r'https?://[^\s)\]>"`]+', it.get("body") or ""):
+            u = u.rstrip(".,;，。；")
+            if u not in out and "creativecommons.org" not in u and "chenhua.net" not in u:
+                out.append(u)
+        return out[:8]
+
+    for section, arr, zh, en in (
+            ("methods", methods, "方法", "Methods"), ("essays", essays, "随笔", "Essays"),
+            ("stories", stories, "故事", "Stories"), ("compare", compares, "比较", "Comparisons"),
+            ("provenance", provs, "来源记录", "Provenance"), ("recipes", recipes, "配方", "Recipes")):
+        for it in arr:
+            ai_entries.append({"meta": it["meta"], "path": "/%s/%s.html" % (section, it["meta"]["id"]),
+                               "section": section, "type": section, "type_zh": zh, "type_en": en,
+                               "body_urls": _ai_urls(it)})
+    for sec in AI_KB_ORDER:
+        if sec == "course":
+            continue
+        zh, en = AI_KB[sec]
+        for it in kb[sec]:
+            ai_entries.append({"meta": it["meta"], "path": "/%s/%s.html" % (sec, it["meta"]["id"]),
+                               "section": sec, "type": sec, "type_zh": zh, "type_en": en,
+                               "body_urls": _ai_urls(it)})
+    for it in lessons:
+        ai_entries.append({"meta": it["meta"], "path": "/course/%s.html" % it["meta"]["id"],
+                           "section": "course", "type": "course", "type_zh": "课程", "type_en": "Course",
+                           "body_urls": _ai_urls(it)})
+    LEGAL_CONTENT_ENTRIES["ai"] = ai_entries
     # Resolve course refs: knowledge entries (all sections + methods/essays/
     # stories/compare/provenance) and lesson ids (for prerequisites).
     ref_index = {}
@@ -2310,6 +2347,8 @@ def build_records(records):
                            K.esc(K.lang_path("/", lang)), "返回本世纪" if lang == "zh" else "Back to the century"))
                 files[K.lang_path(path, lang).lstrip("/") + ("index.html" if path.endswith("/") else "")] = K.page(
                     site_key, lang, path, title + ("目录" if lang == "zh" else " catalogue"), desc, body)
+        if site_key not in LEGAL_RECORD_DATA:
+            LEGAL_RECORD_DATA[site_key] = list(items)
         for r in items:
             for lang in ("zh", "en"):
                 path = record_path(r)
@@ -3019,6 +3058,13 @@ def build_content_site(site_key, repo, section, types, label_zh, label_en, recor
     photo site can merge links/stories before a single finish_site call.
     """
     items = collection_pages(repo, site_key, section, types, None)
+    LEGAL_CONTENT_ENTRIES[site_key] = [
+        {"meta": it["meta"], "path": "/%s/%s/%s.html" % (section, it["type"], it["meta"].get("id")),
+         "section": section, "type": it["type"],
+         "type_zh": TYPE_LABELS.get(it["type"], (it["type"], it["type"]))[0],
+         "type_en": TYPE_LABELS.get(it["type"], (it["type"], it["type"]))[1]}
+        for it in items
+    ]
     files = {}
     paths = ["/", "/%s/" % section]
     by_type = {}
@@ -3102,6 +3148,10 @@ def build_photo_links(records):
     files = {}
     paths = ["/", "/links/"]
     links = [r for r in records if r["collection"] == "links"]
+    for r in links:
+        LEGAL_CONTENT_ENTRIES.setdefault("photo", []).append(
+            {"meta": r["meta"], "path": record_path(r), "section": "links", "type": "links",
+             "type_zh": "外链卡", "type_en": "External link card"})
     for lang in ("zh", "en"):
         title = SITE_TITLES["photo"][0 if lang == "zh" else 1]
         cards = "".join(card_html(r, lang, "photo") for r in links)
@@ -3222,6 +3272,13 @@ def build_stories(records):
     global STORY_EN
     STORY_EN = load_story_en()
     stories = [r for r in records if r["collection"] == "stories"]
+    for r in stories:
+        m = r["meta"]
+        tr = STORY_EN.get(m["id"], {})
+        LEGAL_CONTENT_ENTRIES.setdefault("photo", []).append(
+            {"meta": m, "path": "/stories/%s.html" % m["id"], "section": "stories", "type": "stories",
+             "title_zh": m.get("title") or m["id"], "title_en": tr.get("title") or m.get("title") or m["id"],
+             "type_zh": "影像档案", "type_en": "Visual dossier"})
     by_id = {r["meta"]["id"]: r for r in records}
     files = {}
     paths = ["/stories/"]
