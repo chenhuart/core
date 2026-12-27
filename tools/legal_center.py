@@ -430,7 +430,7 @@ def _ledger_html(resources, lang, content_rows=None, title=""):
 
 def _csv_bytes(rows, header):
     buf = io.StringIO()
-    w = csv.writer(buf)
+    w = csv.writer(buf, lineterminator="\n")
     w.writerow(header)
     for row in rows:
         w.writerow(row)
