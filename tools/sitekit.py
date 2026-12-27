@@ -287,7 +287,7 @@ def footer_html(site_key, lang, path=""):
     return """<footer class="site-foot">
 <div class="sf-left">© %s %s · <a href="https://chenhua.net">chenhua.net</a></div>
 <nav class="sf-nav" aria-label="%s">%s</nav>
-<div class="sf-right"><a href="%s">%s</a><span class="sep">·</span><a href="%s">%s</a></div>
+<div class="sf-right"><a href="%s">%s</a><span class="sep">·</span><a href="%s">%s</a><span class="sep">·</span><a href="https://github.com/chenhuart/ai-image-generation-guide/issues/new/choose" target="_blank" rel="noopener">%s ↗</a></div>
 </footer>
 <nav class="tabbar site-tabbar" aria-label="%s">%s</nav>
 </div>
@@ -299,6 +299,7 @@ def footer_html(site_key, lang, path=""):
         footer_nav_html(site_key, lang, path),
         sources, "Sources" if lang == "en" else "来源台账",
         legal, "Legal & licences" if lang == "en" else "法律与许可",
+        "Feedback & corrections" if lang == "en" else "反馈与勘误",
         "Mobile navigation" if lang == "en" else "移动导航",
         tabbar_html(site_key, lang, path), BUILD_ID,
     )

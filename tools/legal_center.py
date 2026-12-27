@@ -18,11 +18,13 @@ UPDATED_ZH = "2026年12月27日"
 UPDATED_EN = "27 December 2026"
 UPDATED_ISO = "2026-12-27"
 
-CORE_REPO = "https://github.com/chenhuanet/core"
-PAINT_REPO = "https://github.com/chenhuanet/painting-history-and-craft"
-PHOTO_REPO = "https://github.com/chenhuanet/photography-history-and-craft"
-AI_REPO = "https://github.com/chenhuanet/ai-image-generation-guide"
-ISSUES = CORE_REPO + "/issues/"
+CORE_REPO = "https://github.com/chenhuart/core"
+PAINT_REPO = "https://github.com/chenhuart/painting-history-and-craft"
+PHOTO_REPO = "https://github.com/chenhuart/photography-history-and-craft"
+AI_REPO = "https://github.com/chenhuart/ai-image-generation-guide"
+FEEDBACK_REPO = AI_REPO
+FEEDBACK_NEW = FEEDBACK_REPO + "/issues/new/choose"
+ISSUES = FEEDBACK_REPO + "/issues/"
 CC_BY = "https://creativecommons.org/licenses/by/4.0/"
 CC_BY_ZH = "https://creativecommons.org/licenses/by/4.0/deed.zh-hans"
 MIT_URL = "https://opensource.org/license/mit"
@@ -876,21 +878,21 @@ def _copyright_body(site_key, lang):
     ])
     about_mit = _p(lang,
         "除文件或目录另有声明外，本站代码以 %s 发布，版权归 © 2026 尘画 / Frame & Grain 所有。代码仓库包括 %s、%s、%s、%s。"
-        % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuanet/core"), _a(PAINT_REPO, "painting-history-and-craft"),
+        % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuart/core"), _a(PAINT_REPO, "painting-history-and-craft"),
            _a(PHOTO_REPO, "photography-history-and-craft"), _a(AI_REPO, "ai-image-generation-guide")) + "<br>"
         + ("Unless a file or directory states otherwise, the Site’s code is released under the %s, copyright © 2026 Frame & Grain. The source repositories include %s, %s, %s and %s."
-           % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuanet/core"), _a(PAINT_REPO, "painting-history-and-craft"),
+           % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuart/core"), _a(PAINT_REPO, "painting-history-and-craft"),
               _a(PHOTO_REPO, "photography-history-and-craft"), _a(AI_REPO, "ai-image-generation-guide"))
            if not zh else ""),
         "")
     # Use separate language paragraphs only.
     if zh:
         about_mit = _p(lang, "除文件或目录另有声明外，本站代码以 %s 发布，版权归 © 2026 尘画 / Frame & Grain 所有。代码仓库包括 %s、%s、%s、%s。"
-                        % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuanet/core"), _a(PAINT_REPO, "painting-history-and-craft"),
+                        % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuart/core"), _a(PAINT_REPO, "painting-history-and-craft"),
                            _a(PHOTO_REPO, "photography-history-and-craft"), _a(AI_REPO, "ai-image-generation-guide")), "")
     else:
         about_mit = _p(lang, "", "Unless a file or directory states otherwise, the Site’s code is released under the %s, copyright © 2026 Frame & Grain. The source repositories include %s, %s, %s and %s."
-                        % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuanet/core"), _a(PAINT_REPO, "painting-history-and-craft"),
+                        % (_a(MIT_URL, "MIT License"), _a(CORE_REPO, "chenhuart/core"), _a(PAINT_REPO, "painting-history-and-craft"),
                            _a(PHOTO_REPO, "photography-history-and-craft"), _a(AI_REPO, "ai-image-generation-guide")))
     s.append(_sec2(lang, "二、代码：MIT 许可", "2. Code: MIT License",
         about_mit

@@ -62,8 +62,10 @@ def main():
                     parts = urlsplit(src)
                     if parts.netloc not in SITE_BY_DOMAIN:
                         continue
-                    local = IMAGES / SITE_BY_DOMAIN[parts.netloc] / unquote(parts.path).lstrip("/")
-                    if not local.exists():
+                    rel_img = unquote(parts.path).lstrip("/")
+                    in_release = (RELEASE / SITE_BY_DOMAIN[parts.netloc] / rel_img).exists()
+                    in_workspace = (IMAGES / SITE_BY_DOMAIN[parts.netloc] / rel_img).exists()
+                    if not (in_release or in_workspace):
                         report["broken_images"].append({"site": site, "file": p.relative_to(base).as_posix(), "src": src})
                 else:
                     target = resolve_local(site, src)

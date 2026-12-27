@@ -19,6 +19,7 @@ import sitekit as K  # noqa: E402
 import home_daily as HD  # noqa: E402
 import home_atlas as HA  # noqa: E402
 import legal_center as LC  # noqa: E402
+import cat_images as CI  # noqa: E402
 
 ROOT = K.ROOT
 RELEASE = ROOT / "workspace" / "release"
@@ -1400,10 +1401,11 @@ def build_course_pages(site_key, spec, routes=None, ref_index=None,
                                 K.esc(spec["title_fn"](m, lang)), K.esc(K.pick(m, "dek", lang, ""))))
             route_cards = ('<section class="course-routes"><h2>%s</h2><div class="s-grid">%s</div></section>'
                            % (K.esc(route_label[0 if lang == "zh" else 1]), "".join(cards)))
-        body = ('<main class="s-main course-main" data-course-site="%s"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
-                '<p class="s-lede">%s</p>%s%s</main>'
+        course_cover = CI.pic("%s:cat:course" % site_key, t, lang, "hub-cover", eager=True)
+        body = ('<main class="s-main hub-main course-main" data-course-site="%s"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
+                '<p class="s-lede">%s</p>%s%s%s</main>'
                 % (K.esc(site_key), K.esc(kicker[0 if lang == "zh" else 1]), K.esc(t),
-                   K.esc(K.pick(stages, "intro", lang, "")),
+                   K.esc(K.pick(stages, "intro", lang, "")), course_cover,
                    course_stage_cards(lessons, lang, spec), route_cards))
         desc = index_desc_zh if lang == "zh" else index_desc_en
         files[K.lang_path("/course/", lang).lstrip("/") + "index.html"] = K.page(
@@ -1733,14 +1735,16 @@ def build_ai_site():
                 cards.append(ai_card(K.lang_path(path, lang), ai_title(meta, lang),
                                      ai_dek(meta, lang), ai_recipe_image(meta) if section == "recipes" else meta.get("image", ""),
                                      alt=clean_alt(K.pick(meta, "image_alt", lang, "")) or ai_title(meta, lang)))
-            body = ('<main class="s-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
-                    '<p class="s-lede">%s</p><div class="s-grid">%s</div></main>'
-                    % (K.esc(zh if lang == "zh" else en), K.esc(zh if lang == "zh" else en),
+            sec_label = zh if lang == "zh" else en
+            cover = CI.pic("ai:cat:%s" % section, sec_label, lang, "hub-cover", eager=True)
+            body = ('<main class="s-main hub-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
+                    '<p class="s-lede">%s</p>%s<div class="s-grid">%s</div></main>'
+                    % (K.esc(sec_label), K.esc(sec_label),
                        K.esc("%d 篇" % len(items) if lang == "zh" else "%d items" % len(items)),
-                       "".join(cards)))
+                       cover, "".join(cards)))
             files[K.lang_path("/%s/" % section, lang).lstrip("/") + "index.html"] = K.page(
-                "ai", lang, "/%s/" % section, "%s · %s" % (title, zh if lang == "zh" else en),
-                "%s · %s" % (title, zh if lang == "zh" else en), body)
+                "ai", lang, "/%s/" % section, "%s · %s" % (title, sec_label),
+                "%s · %s" % (title, sec_label), body)
 
         # Course index page (/course/): stage cards + routes entry.
         if lang == "zh":
@@ -1753,14 +1757,15 @@ def build_ai_site():
                     ai_title(it["meta"], lang), ai_dek(it["meta"], lang),
                     alt=clean_alt(K.pick(it["meta"], "image_alt", lang, "")) or ai_title(it["meta"], lang))
             for it in routes)
+        course_cover = CI.pic("ai:cat:course", K.pick(course_intro, "title", lang, "AI course"), lang, "hub-cover", eager=True)
         course_body = (
-            '<main class="s-main course-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
-            '<p class="s-lede">%s</p>%s'
+            '<main class="s-main hub-main course-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
+            '<p class="s-lede">%s</p>%s%s'
             '<section class="course-routes"><h2>%s</h2><div class="s-grid">%s</div></section>'
             '<p class="s-note"><a href="%s">%s</a></p></main>'
             % (K.esc(AI_COURSE_KICKER if lang == "zh" else AI_COURSE_KICKER_EN),
                K.esc(K.pick(course_intro, "title", lang, "")),
-               K.esc(K.pick(course_intro, "intro", lang, "")),
+               K.esc(K.pick(course_intro, "intro", lang, "")), course_cover,
                course_stage_cards(lessons, lang),
                K.esc("按目标选路线" if lang == "zh" else "Pick a route by goal"), route_cards,
                K.esc(K.lang_path("/learn/", lang)),
@@ -1788,12 +1793,15 @@ def build_ai_site():
                 lede = ("AI 生图知识库 · 从入门到本地部署与排错，逐条带来源与适用条件。"
                         if lang == "zh" else
                         "AI image knowledge base: from learning paths to local deployment and troubleshooting, each entry with sources and conditions.")
-            body = ('<main class="s-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
-                    '<p class="s-lede">%s</p><div class="s-grid">%s</div></main>'
-                    % (K.esc(zh if lang == "zh" else en), K.esc(zh if lang == "zh" else en),
-                       K.esc("%d 篇" % len(items) if lang == "zh" else "%d items" % len(items)), cards))
+            kb_label = zh if lang == "zh" else en
+            kb_cover = CI.pic("ai:cat:%s" % sec, kb_label, lang, "hub-cover", eager=True)
+            body = ('<main class="s-main hub-main"><div class="s-kicker">%s</div><h1 class="s-title">%s</h1>'
+                    '<p class="s-lede">%s</p>%s<div class="s-grid">%s</div></main>'
+                    % (K.esc(kb_label), K.esc(kb_label),
+                       K.esc("%d 篇" % len(items) if lang == "zh" else "%d items" % len(items)),
+                       kb_cover, cards))
             files[K.lang_path("/%s/" % sec, lang).lstrip("/") + "index.html"] = K.page(
-                "ai", lang, "/%s/" % sec, "%s · %s" % (title, zh if lang == "zh" else en), lede, body)
+                "ai", lang, "/%s/" % sec, "%s · %s" % (title, kb_label), lede, body)
 
     for section, items in (("methods", methods), ("essays", essays), ("stories", stories),
                            ("compare", compares), ("provenance", provs)):
@@ -2307,7 +2315,11 @@ def build_records(records):
                 hero_title = record_title(newest["meta"], lang)
                 image, thumb = image_url(newest, century_of(newest["meta"]))
                 hero_img = thumb or image
-            bins = HA.record_home_bins(site_key, items, lang)
+            def _bin_img(rec):
+                im, th = image_url(rec, century_of(rec["meta"]))
+                return th or im or ""
+
+            bins = HA.record_home_bins(site_key, items, lang, img_fn=_bin_img)
             body = HA.record_home(lang, site_key, title, len(items), page_count, bins,
                                   cards, hero_img, hero_title)
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page(
@@ -2826,10 +2838,11 @@ def _dimension_groups(site_key, lang, by_type, total, course_count):
             blurb = DIM_BLURBS.get(key, ("", ""))[0 if zh else 1]
             href = K.lang_path("/%s/%s/" % (section, key), lang)
             count = _count_unit(lang, len(group))
+            pic = CI.pic("%s:cat:%s" % (site_key, key), label, lang, "dir-pic")
             cards.append(
-                '<a class="dir-card" href="%s"><b>%s</b><span>%s</span>'
+                '<a class="dir-card" href="%s">%s<b>%s</b><span>%s</span>'
                 '<em>%s · %s →</em></a>'
-                % (K.esc(href), K.esc(label), K.esc(blurb), K.esc(count),
+                % (K.esc(href), pic, K.esc(label), K.esc(blurb), K.esc(count),
                    "进入" if zh else "Open"))
         if cards:
             groups.append('<div class="dir-group"><h3>%s</h3><div class="dir-grid">%s</div></div>'
@@ -2838,9 +2851,18 @@ def _dimension_groups(site_key, lang, by_type, total, course_count):
     if extras:
         cards = []
         for path, label, blurb, count in extras:
+            if "course" in path:
+                ckey = "%s:cat:course" % site_key
+            elif "timeline" in path:
+                ckey = "photo:cat:timeline" if site_key == "photo" else (site_key + ":cat:timeline")
+            elif "stories" in path:
+                ckey = "photo:cat:stories"
+            else:
+                ckey = "%s:cat:all" % site_key
+            pic = CI.pic(ckey, label, lang, "dir-pic")
             cards.append(
-                '<a class="dir-card" href="%s"><b>%s</b><span>%s</span><em>%s · %s →</em></a>'
-                % (K.esc(K.lang_path(path, lang)), K.esc(label), K.esc(blurb), K.esc(count),
+                '<a class="dir-card" href="%s">%s<b>%s</b><span>%s</span><em>%s · %s →</em></a>'
+                % (K.esc(K.lang_path(path, lang)), pic, K.esc(label), K.esc(blurb), K.esc(count),
                    "进入" if zh else "Open"))
         groups.append('<div class="dir-group"><h3>%s</h3><div class="dir-grid">%s</div></div>'
                       % ("课程与档案" if zh else "Course & archive", "".join(cards)))
@@ -2956,13 +2978,14 @@ def portal_section(lang, embedded=False):
         kicker = en_kicker
         blurb = d["blurb_zh"] if zh else d["blurb_en"]
         go_label = (("进入%s全站" % site_name) if zh else ("Enter " + site_name))
+        ppic = CI.pic("main:site:%s" % site, site_name, lang, "portal-pic")
         cards.append(
-            '<article class="portal-card"><div class="portal-top"><div>'
+            '<article class="portal-card">%s<div class="portal-top"><div>'
             '<span class="portal-kicker">%s</span><h3><a href="%s">%s</a></h3></div>'
             '<span class="portal-count">%s</span></div>'
             '<p class="portal-blurb">%s</p><div class="portal-dims">%s</div>'
             '<a class="portal-go" href="%s">%s →</a></article>'
-            % (K.esc(kicker), K.esc(site_url), K.esc(site_name), K.esc(count_line),
+            % (ppic, K.esc(kicker), K.esc(site_url), K.esc(site_name), K.esc(count_line),
                K.esc(blurb), "".join(dim_html), K.esc(site_url), K.esc(go_label)))
     if not cards:
         return ""
@@ -3020,14 +3043,15 @@ def section_hub_pages(site_key, lang, section, by_type, total, course_count, tit
                 '<a class="s-card" href="%s"><div class="c"><b>%s</b>%s</div></a>'
                 % (K.esc(K.lang_path("/%s/%s/%s.html" % (section, type_key, meta.get("id")), lang)),
                    K.esc(item_title(meta, lang)), meta_html))
+        cover = CI.pic("%s:cat:%s" % (site_key, type_key), label, lang, "hub-cover", eager=True)
         body = (
             '<main class="s-main hub-main"><div class="s-kicker">%s · %s</div>'
-            '<h1 class="s-title">%s</h1><p class="s-lede">%s%s</p>'
+            '<h1 class="s-title">%s</h1><p class="s-lede">%s%s</p>%s'
             '<div class="s-grid">%s</div>'
             '<p class="s-note"><a href="%s">%s</a></p></main>'
             % (K.esc(title), K.esc(label), K.esc(label), K.esc(blurb),
                K.esc(" · %d 篇" % len(group) if zh else " · %d entries" % len(group)),
-               "".join(cards),
+               cover, "".join(cards),
                K.esc(K.lang_path("/%s/" % section, lang)),
                K.esc("← 返回全站目录" if zh else "← Back to site contents")))
         path = "/%s/%s/" % (section, type_key)
@@ -3565,6 +3589,7 @@ def build_photo_timeline():
 
 def main():
     records = load_records()
+    CI.init(records, image_url, PAINT, PHOTO, AI, HA.PHOTO_TIMELINE_NODES)
     RECORD_INDEX.clear()
     RECORD_INDEX.update({r["meta"]["id"]: r for r in records if r.get("meta", {}).get("id")})
     counts, by_site = build_records(records)

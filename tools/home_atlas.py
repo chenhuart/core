@@ -14,6 +14,7 @@ from pathlib import Path
 
 import sitekit as K
 import home_daily as HD
+import cat_images as CI
 
 ROOT = K.ROOT
 PAINT = HD.PAINT
@@ -604,8 +605,12 @@ def paint_timeline_html(lang, images, full=False):
     periods = load_periods(lang, images)
     nodes = []
     for i, p in enumerate(periods, 1):
-        img = ('<img src="%s" alt="%s" loading="lazy" decoding="async">'
-               % (esc(HD._thumbs(p["i"])), esc(p["t"]))) if p.get("i") else ("%02d" % i)
+        if p.get("i"):
+            img = CI.pic("paint:period:%s" % p["id"], p["t"], lang)
+            if not img:
+                img = '<img src="%s" alt="%s" loading="lazy" decoding="async">' % (esc(HD._thumbs(p["i"])), esc(p["t"]))
+        else:
+            img = "%02d" % i
         pic_cls = "atl-tl-pic" + ("" if p.get("i") else " atl-tl-ph")
         nodes.append(
             '<li class="atl-tl-node"><a href="%s">'
@@ -643,8 +648,9 @@ def paint_evolution_html(lang, full=False):
             if i:
                 nodes.append('<span class="ev-arrow" aria-hidden="true">→</span>')
             nodes.append(
-                '<a class="atl-evo-node" href="%s"><span class="ev-yr">%s</span><b>%s</b></a>'
-                % (esc(item["u"]), esc(item["years"] or "—"), esc(item["t"])))
+                '<a class="atl-evo-node" href="%s">%s<span class="ev-yr">%s</span><b>%s</b></a>'
+                % (esc(item["u"]), CI.pic("paint:movement:%s" % mid, item["t"], lang, "evo-pic"),
+                   esc(item["years"] or "—"), esc(item["t"])))
         out.append(
             '<div class="atl-lane"><div class="atl-lane-label"><b>%s</b><span>%s</span></div>'
             '<div class="atl-lane-flow">%s</div></div>'
@@ -676,8 +682,9 @@ def paint_full_atlas_html(lang):
             if not item:
                 continue
             cards.append(
-                '<a class="atl-mv-card" href="%s"><span class="ev-yr">%s</span><b>%s</b><span>%s</span></a>'
-                % (esc(item["u"]), esc(item["years"] or "—"), esc(item["t"]), esc(_clip(item["d"], 80))))
+                '<a class="atl-mv-card" href="%s">%s<span class="ev-yr">%s</span><b>%s</b><span>%s</span></a>'
+                % (esc(item["u"]), CI.pic("paint:movement:%s" % mid, item["t"], lang, "mv-pic"),
+                   esc(item["years"] or "—"), esc(item["t"]), esc(_clip(item["d"], 80))))
         out.append('<div class="atl-mv-group"><h2>%s</h2><div class="atl-mv-grid">%s</div></div>'
                    % (esc(label), "".join(cards)))
     return "".join(out)
@@ -738,8 +745,9 @@ def painting_ladder_html(lang):
                 '<a href="%s">%s <span aria-hidden="true">→</span></a></div>'
                 % (esc(zh_lab if lang == "zh" else en_lab), esc(_painting(u1, lang)), esc(l1),
                    esc(_painting(u2, lang)), esc(l2)))
-        cols.append('<div class="atl-lane-col"><h3>%s</h3>%s</div>'
-                    % (esc(title), "".join(cells)))
+        cols.append('<div class="atl-lane-col">%s<h3>%s</h3>%s</div>'
+                    % (CI.pic("painting:lane:%d" % (len(cols) + 1), title, lang, "lane-pic"),
+                       esc(title), "".join(cells)))
     return '<div class="atl-ladder">%s</div>' % "".join(cols)
 
 
@@ -768,9 +776,10 @@ def photo_eras_html(lang):
     cards = []
     for e in eras:
         cards.append(
-            '<a class="atl-era-card" href="%s"><span class="atl-era-yr">%s</span>'
+            '<a class="atl-era-card" href="%s">%s<span class="atl-era-yr">%s</span>'
             '<b>%s</b><span class="atl-era-dek">%s</span></a>'
-            % (esc(e["u"]), esc(e["years"]), esc(e["t"]), esc(e["d"])))
+            % (esc(e["u"]), CI.pic("photo:era:%s" % e["id"], e["t"], lang, "era-pic"),
+               esc(e["years"]), esc(e["t"]), esc(e["d"])))
     return '<div class="atl-era-grid">%s</div>' % "".join(cards)
 
 
@@ -796,9 +805,10 @@ def photo_timeline_html(lang):
             title = override[1]
         nodes.append(
             '<a class="atl-pt-node lane-%s" data-lane="%s" href="%s" role="listitem">'
-            '<span class="pt-yr">%s</span><span class="pt-dot" aria-hidden="true"></span>'
+            '%s<span class="pt-yr">%s</span><span class="pt-dot" aria-hidden="true"></span>'
             '<b>%s</b></a>'
-            % (esc(lane), esc(lane), esc(href), esc(yzh if lang == "zh" else yen), esc(title)))
+            % (esc(lane), esc(lane), esc(href), CI.pic("photo:node:%s" % kind, title, lang, "pt-pic"),
+               esc(yzh if lang == "zh" else yen), esc(title)))
     btns = [
         ("all", _ys("全部", "All", lang)),
         ("tech", _ys("技术", "Technology", lang)),
@@ -862,8 +872,9 @@ def photography_process_html(lang):
         if not item:
             continue
         nodes.append(
-            '<a class="atl-proc-node" href="%s"><span class="ev-yr">%s</span><b>%s</b></a>'
-            % (esc(item["u"]), esc(years), esc(item["t"])))
+            '<a class="atl-proc-node" href="%s">%s<span class="ev-yr">%s</span><b>%s</b></a>'
+            % (esc(item["u"]), CI.pic("photography:process:%s" % pid, item["t"], lang, "proc-pic"),
+               esc(years), esc(item["t"])))
     return ('<div class="atl-proc-wrap"><div class="atl-proc">%s</div></div>'
             '<p class="atl-note">%s</p>'
             % ("".join(nodes),
@@ -921,9 +932,10 @@ def themes_html(lang):
             % (esc(_site_url(site, path, lang)), esc(zh if lang == "zh" else en))
             for site, path, zh, en in th["links"])
         cards.append(
-            '<article class="atl-theme"><span class="atl-eyebrow">%s</span><h3>%s</h3>'
+            '<article class="atl-theme">%s<span class="atl-eyebrow">%s</span><h3>%s</h3>'
             '<p>%s</p><div class="atl-theme-links">%s</div></article>'
-            % (esc(_ys("跨站母题", "Cross-site theme", lang)), esc(th["zh"] if lang == "zh" else th["en"]),
+            % (CI.pic("main:theme:%s" % th["key"], th["zh"] if lang == "zh" else th["en"], lang, "theme-pic"),
+               esc(_ys("跨站母题", "Cross-site theme", lang)), esc(th["zh"] if lang == "zh" else th["en"]),
                esc(th["desc_zh"] if lang == "zh" else th["desc_en"]), links))
     return '<div class="atl-themes">%s</div>' % "".join(cards)
 
@@ -969,12 +981,13 @@ def volume_cards_html(lang, summaries, ai_lessons, ai_kb):
             % (esc(_site_url(site, path, lang)), esc(zhp if lang == "zh" else enp))
             for path, zhp, enp in starts)
         cards.append(
-            '<article class="atl-vol"><div class="atl-vol-top"><span class="atl-vol-no">%s</span>'
+            '<article class="atl-vol">%s<div class="atl-vol-top"><span class="atl-vol-no">%s</span>'
             '<span class="atl-vol-count">%s</span></div>'
             '<h3><a href="%s">%s</a></h3><p class="atl-vol-dek">%s</p>'
             '<div class="atl-vol-starts">%s</div>'
             '<a class="atl-vol-go" href="%s">%s <span aria-hidden="true">→</span></a></article>'
-            % (esc(nozh if lang == "zh" else noen), esc(count),
+            % (CI.pic("main:vol:%s" % site, zh if lang == "zh" else en, lang, "vol-pic"),
+               esc(nozh if lang == "zh" else noen), esc(count),
                esc(_site_url(site, "/", lang)), esc(zh if lang == "zh" else en),
                esc(bzh if lang == "zh" else ben), links,
                esc(_site_url(site, "/", lang)),
@@ -1047,13 +1060,14 @@ def ai_method_stack_html(lang, stages, lesson_counts):
             if not (lo <= n <= hi):
                 continue
             count = lesson_counts.get(n, s.get("lessons") or 0)
+            stitle = K.pick(s, "title", lang, "")
             cards.append(
-                '<a class="atl-stage" href="%s#stage-%d"><span class="atl-stage-no">%02d</span>'
+                '<a class="atl-stage" href="%s#stage-%d">%s<span class="atl-stage-no">%02d</span>'
                 '<b>%s</b><span class="atl-stage-goal">%s</span>'
                 '<span class="atl-stage-count">%s</span></a>'
-                % (esc(K.lang_path("/course/", lang)), n, n,
-                   esc(K.pick(s, "title", lang, "")),
-                   esc(_clip(K.pick(s, "goal", lang, ""), 82)),
+                % (esc(K.lang_path("/course/", lang)), n,
+                   CI.pic("ai:stage:%s" % n, stitle, lang, "stage-pic"), n,
+                   esc(stitle), esc(_clip(K.pick(s, "goal", lang, ""), 82)),
                    esc(("%d 课" % count) if lang == "zh" else ("%d lessons" % count))))
         layers.append(
             '<div class="atl-stack-layer"><div class="atl-stack-label"><span>%s</span><b>%s</b></div>'
@@ -1139,8 +1153,9 @@ def home_ai(lang, images, series, recipes, methods, essays, stories, compares, p
     for it in learn_items:
         m = it["meta"]
         learn_cards.append(
-            '<a class="atl-learn" href="%s"><b>%s</b><span>%s</span></a>'
+            '<a class="atl-learn" href="%s">%s<b>%s</b><span>%s</span></a>'
             % (esc(K.lang_path("/learn/%s.html" % m["id"], lang)),
+               CI.pic("ai:cat:learn", _ai_title(m, lang), lang, "learn-pic"),
                esc(_ai_title(m, lang)), esc(_clip(_ai_dek(m, lang), 70))))
     doors = [
         ("AI 画图课程", "AI image course", "%d 课 · 9 阶段" % len(lessons) if lang == "zh" else "%d lessons · 9 stages" % len(lessons), "/course/"),
@@ -1148,9 +1163,21 @@ def home_ai(lang, images, series, recipes, methods, essays, stories, compares, p
         ("配方与复现", "Recipes", ("%d 份配方" % len(recipes)) if lang == "zh" else ("%d recipes" % len(recipes)), "/recipes/"),
         ("AI 影像库", "AI archive", ("%d 条记录" % len(images)) if lang == "zh" else ("%d records" % len(images)), "https://aiera.chenhua.net/%s" % ("en/" if lang == "en" else "")),
     ]
+    def _door_pic(href, zh, en):
+        if "course" in href:
+            key = "ai:cat:course"
+        elif "basics" in href:
+            key = "ai:cat:basics"
+        elif "recipes" in href:
+            key = "ai:cat:recipes"
+        else:
+            key = "ai:cat:images"
+        return CI.pic(key, zh if lang == "zh" else en, lang, "door-pic")
+
     door_cards = "".join(
-        '<a class="atl-door" href="%s"><b>%s</b><span>%s</span><em>%s →</em></a>'
+        '<a class="atl-door" href="%s">%s<b>%s</b><span>%s</span><em>%s →</em></a>'
         % (esc(K.lang_path(href, lang) if href.startswith("/") else href),
+           _door_pic(href, zh, en),
            esc(zh if lang == "zh" else en), esc(cnt), esc(_ys("进入", "Open", lang)))
         for zh, en, cnt, href in doors)
     paths_body = (
@@ -1210,15 +1237,17 @@ def home_ai(lang, images, series, recipes, methods, essays, stories, compares, p
         items = kb.get(sec) or []
         if not items:
             continue
+        lbl = _ai_kb_label(sec, lang)
         kb_cards.append(
-            '<a class="dir-card" href="%s"><b>%s</b><span>%s</span><em>%s →</em></a>'
-            % (esc(K.lang_path("/%s/" % sec, lang)), esc(_ai_kb_label(sec, lang)),
-               esc(_ys("知识库条目", "Reference entries", lang)),
+            '<a class="dir-card" href="%s">%s<b>%s</b><span>%s</span><em>%s →</em></a>'
+            % (esc(K.lang_path("/%s/" % sec, lang)), CI.pic("ai:cat:%s" % sec, lbl, lang, "dir-pic"),
+               esc(lbl), esc(_ys("知识库条目", "Reference entries", lang)),
                esc(("%d 篇" % len(items)) if lang == "zh" else ("%d items" % len(items)))))
+    course_lbl = _ys("AI 画图课程", "AI image course", lang)
     kb_cards.append(
-        '<a class="dir-card" href="%s"><b>%s</b><span>%s</span><em>%s →</em></a>'
-        % (esc(K.lang_path("/course/", lang)), esc(_ys("AI 画图课程", "AI image course", lang)),
-           esc(_ys("9 阶段 · 每课练习与自检", "9 stages · practice and self-check", lang)),
+        '<a class="dir-card" href="%s">%s<b>%s</b><span>%s</span><em>%s →</em></a>'
+        % (esc(K.lang_path("/course/", lang)), CI.pic("ai:cat:course", course_lbl, lang, "dir-pic"),
+           esc(course_lbl), esc(_ys("9 阶段 · 每课练习与自检", "9 stages · practice and self-check", lang)),
            esc(("%d 课" % len(lessons)) if lang == "zh" else ("%d lessons" % len(lessons)))))
     index_body = _index_body(lang, '<div class="atl-kb-grid">%s</div>' % "".join(kb_cards),
                              _ys("14 个词条入口与 89 节课程；全部内容按知识类型排列。",
@@ -2051,7 +2080,7 @@ def page_main_atlas_html(lang, portal_html, summaries, ai_lessons, ai_kb):
 # Image archives (light unification only)
 # ---------------------------------------------------------------------------
 
-def record_home_bins(site_key, items, lang):
+def record_home_bins(site_key, items, lang, img_fn=None):
     if site_key == "pre19century":
         buckets = [(-99999, -500, "前 500 以前", "Before 500 BCE"),
                    (-500, 500, "前 500—500", "500 BCE–500 CE"),
@@ -2072,6 +2101,7 @@ def record_home_bins(site_key, items, lang):
     for lo, hi, zh, en in buckets:
         count = 0
         first_idx = None
+        imgs = []
         for i, rec in enumerate(items):
             y = K.year_of(rec["meta"])
             if y is None:
@@ -2080,10 +2110,15 @@ def record_home_bins(site_key, items, lang):
                 if first_idx is None:
                     first_idx = i
                 count += 1
+                if img_fn:
+                    u = img_fn(rec)
+                    if u:
+                        imgs.append(u)
         if count:
             page = (first_idx // 60) + 1
             path = "/records/" if page == 1 else "/records/p%d/" % page
-            out.append({"label": zh if lang == "zh" else en, "href": K.lang_path(path, lang), "count": count})
+            out.append({"label": zh if lang == "zh" else en, "href": K.lang_path(path, lang),
+                        "count": count, "imgs": imgs})
     return out
 
 
@@ -2108,8 +2143,9 @@ def record_home(lang, site_key, title, total, page_count, bins, cards_html, hero
            esc(_ys("看最近入藏", "See recent additions", lang))))
     rail = _rail(lang, [("#periods", "02", "按年代", "By period"), ("#recent", "03", "最近入藏", "Recent"), ("#index", "04", "完整目录", "Catalogue")])
     chips = "".join(
-        '<a class="atl-era-chip" href="%s"><b>%s</b><span>%s</span></a>'
-        % (esc(b["href"]), esc(b["label"]), esc(("%d 条" % b["count"]) if lang == "zh" else ("%d records" % b["count"])))
+        '<a class="atl-era-chip" href="%s">%s<b>%s</b><span>%s</span></a>'
+        % (esc(b["href"]), CI.pic_urls(b.get("imgs") or [], b["label"], lang, "chip-pic"),
+           esc(b["label"]), esc(("%d 条" % b["count"]) if lang == "zh" else ("%d records" % b["count"])))
         for b in bins)
     periods = _band("02", _ys("按年代进入", "Enter by period", lang),
                     _ys("点一个年代，直接落到完整目录的对应页；每页 60 条。",
