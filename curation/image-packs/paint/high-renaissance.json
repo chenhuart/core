@@ -4,14 +4,47 @@
   "tier": "A",
   "updated": "2026-11-29",
   "figures": [
-    {"id": "raphael-school-of-athens-1511", "kind": "record", "record": "raphael-school-of-athens-1511", "role": "hero"},
-    {"id": "leonardo-last-supper-1495", "kind": "record", "record": "leonardo-last-supper-1495"},
-    {"id": "leonardo-mona-lisa-1503", "kind": "record", "record": "leonardo-mona-lisa-1503"},
-    {"id": "leonardo-virgin-rocks-1486", "kind": "record", "record": "leonardo-virgin-rocks-1486"},
-    {"id": "michelangelo-creation-of-adam-1511", "kind": "record", "record": "michelangelo-creation-of-adam-1511"},
-    {"id": "giorgione-tempest-1508", "kind": "record", "record": "giorgione-tempest-1508"},
-    {"id": "titian-venus-urbino-1538", "kind": "record", "record": "titian-venus-urbino-1538"},
-    {"id": "titian-adoration-magi-1520", "kind": "record", "record": "titian-adoration-magi-1520"}
+    {
+      "id": "raphael-school-of-athens-1511",
+      "kind": "record",
+      "record": "raphael-school-of-athens-1511",
+      "role": "hero"
+    },
+    {
+      "id": "leonardo-last-supper-1495",
+      "kind": "record",
+      "record": "leonardo-last-supper-1495"
+    },
+    {
+      "id": "leonardo-mona-lisa-1503",
+      "kind": "record",
+      "record": "leonardo-mona-lisa-1503"
+    },
+    {
+      "id": "leonardo-virgin-rocks-1486",
+      "kind": "record",
+      "record": "leonardo-virgin-rocks-1486"
+    },
+    {
+      "id": "michelangelo-creation-of-adam-1511",
+      "kind": "record",
+      "record": "michelangelo-creation-of-adam-1511"
+    },
+    {
+      "id": "giorgione-tempest-1508",
+      "kind": "record",
+      "record": "giorgione-tempest-1508"
+    },
+    {
+      "id": "titian-venus-urbino-1538",
+      "kind": "record",
+      "record": "titian-venus-urbino-1538"
+    },
+    {
+      "id": "adoration-of-the-magi-1500",
+      "kind": "record",
+      "record": "adoration-of-the-magi-1500"
+    }
   ],
   "gaps": [
     "缺米开朗基罗《最后的审判》与拉斐尔《加拉atea》；后续可补 1–2 张。",

@@ -4,14 +4,42 @@
   "tier": "A",
   "updated": "2026-11-29",
   "figures": [
-    {"id": "kandinsky-composition-vii-1913", "kind": "record", "record": "kandinsky-composition-vii-1913", "role": "hero"},
-    {"id": "colour-to-zero", "kind": "diagram", "src": "/assets/diagrams/colour-to-zero.svg"},
-    {"id": "delaunay-eiffel-tower-1911", "kind": "record", "record": "delaunay-eiffel-tower-1911"},
-    {"id": "kandinsky-composition-viii-1923", "kind": "record", "record": "kandinsky-composition-viii-1923"},
-    {"id": "malevich-black-square-1915", "kind": "record", "record": "malevich-black-square-1915"},
-    {"id": "mondrian-composition-ii-1930", "kind": "record", "record": "mondrian-composition-ii-1930"},
-    {"id": "mondrian-broadway-boogie-woogie-1943", "kind": "record", "record": "mondrian-broadway-boogie-woogie-1943"},
-    {"id": "klee-twittering-machine-1922", "kind": "record", "record": "klee-twittering-machine-1922"}
+    {
+      "id": "kandinsky-composition-vii-1913",
+      "kind": "record",
+      "record": "kandinsky-composition-vii-1913",
+      "role": "hero"
+    },
+    {
+      "id": "colour-to-zero",
+      "kind": "diagram",
+      "src": "/assets/diagrams/colour-to-zero.svg"
+    },
+    {
+      "id": "delaunay-eiffel-tower-1911",
+      "kind": "record",
+      "record": "delaunay-eiffel-tower-1911"
+    },
+    {
+      "id": "kandinsky-composition-viii-1923",
+      "kind": "record",
+      "record": "kandinsky-composition-viii-1923"
+    },
+    {
+      "id": "malevich-black-square-1915",
+      "kind": "record",
+      "record": "malevich-black-square-1915"
+    },
+    {
+      "id": "mondrian-broadway-boogie-woogie-1943",
+      "kind": "record",
+      "record": "mondrian-broadway-boogie-woogie-1943"
+    },
+    {
+      "id": "klee-twittering-machine-1922",
+      "kind": "record",
+      "record": "klee-twittering-machine-1922"
+    }
   ],
   "gaps": [
     "缺库普卡（Kupka）与阿尔普（Arp）的站内记录图；两条路线在正文只用文字提及。",
