@@ -53,7 +53,7 @@ def check_site(site, report):
             continue
         lang = "en" if rel.startswith("en/") else "zh"
         path = "/" + (rel[len("en/"):] if lang == "en" else rel)
-        if path.endswith("index.html"):
+        if path == "index.html" or path.endswith("/index.html"):
             path = path[: -len("index.html")]
         html = p.read_text(encoding="utf-8")
         page = {"site": site, "path": path, "lang": lang, "file": rel}
