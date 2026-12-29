@@ -309,6 +309,19 @@ def _image_ledger_for_knowledge(site_key, lang, B):
             continue
         # third-party image used as a cover for a knowledge-base entry
         credit = K.pick(m, "image_credit", lang, "") or m.get("image_credit_zh") or ""
+        src_url = str(m.get("image_source") or "")
+        if "尘画" in credit or "Frame & Grain" in credit or "本站自制" in src_url:
+            lic_self = "CC BY 4.0"
+            key = "asset:" + src
+            add(key, id="", title=_asset_title(m, entry, lang, B),
+                creator="尘画 / Frame & Grain" if lang == "zh" else "Frame & Grain", date="",
+                source=("本站自制 AI 生成图" if lang == "zh" else "Original AI-generated image by this site"),
+                license=lic_self,
+                rights=("项目原创 · AI 生成图" if lang == "zh" else "Project original · AI-generated image"),
+                source_url=src_url, license_url=_license_url(lic_self),
+                record_href="")
+            add_usage(key, entry)
+            continue
         author, lic = _parse_credit(credit)
         key = "asset:" + src
         add(key, id="", title=_asset_title(m, entry, lang, B),
@@ -316,7 +329,7 @@ def _image_ledger_for_knowledge(site_key, lang, B):
             source=("外部开放素材" if lang == "zh" else "External openly licensed image"),
             license=lic or credit or ("见来源页" if lang == "zh" else "See source page"),
             rights=("按原许可使用" if lang == "zh" else "Used under original licence"),
-            source_url=m.get("image_source") or "", license_url=_license_url(lic or credit),
+            source_url=src_url, license_url=_license_url(lic or credit),
             record_href="")
         add_usage(key, entry)
     return list(rows.values())
