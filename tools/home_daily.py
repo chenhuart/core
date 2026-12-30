@@ -314,7 +314,7 @@ def story_days(records, images, lang):
     by_id = {r["meta"].get("id"): r for r in records}
     out = []
     for rec in records:
-        if rec["collection"] != "stories":
+        if rec["collection"] != "stories" or "painting-history-and-craft" in str(rec.get("path", "")):
             continue
         meta = rec["meta"]
         rid = str(meta.get("id") or "")

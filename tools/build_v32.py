@@ -351,6 +351,7 @@ def load_records():
     for repo, sub, coll in (
         (PAINT, "paintings", "paintings"),
         (PHOTO, "photos", "photos"),
+        (PAINT, "stories", "stories"),
         (PHOTO, "objects", "objects"),
         (PHOTO, "links", "links"),
         (PHOTO, "stories", "stories"),
@@ -2841,6 +2842,12 @@ def _site_extras(site_key, lang, course_count):
                 zh_blurb, en_blurb = "从造型基础到创作与职业路径", "From foundations to creation and professional paths"
             extras.append(("/course/", zh_label if zh else en_label, zh_blurb if zh else en_blurb,
                            "%d %s" % (course_count, "讲" if zh and site_key in ("photo", "paint") else ("课" if zh else "lessons"))))
+        if site_key == "paint":
+            paint_story_count = len(list((PAINT / "stories").glob("*.md"))) if (PAINT / "stories").exists() else 0
+            if paint_story_count:
+                extras.append(("/stories/", "绘画故事" if zh else "Painting stories",
+                               "围绕时代与主题编排的绘画故事" if zh else "Painting stories arranged by period and theme",
+                               "%d 篇" % paint_story_count if zh else "%d entries" % paint_story_count))
     return extras
 
 
@@ -2877,7 +2884,7 @@ def _dimension_groups(site_key, lang, by_type, total, course_count):
             elif "timeline" in path:
                 ckey = "photo:cat:timeline" if site_key == "photo" else (site_key + ":cat:timeline")
             elif "stories" in path:
-                ckey = "photo:cat:stories"
+                ckey = "paint:cat:stories" if site_key == "paint" else "photo:cat:stories"
             else:
                 ckey = "%s:cat:all" % site_key
             pic = CI.pic(ckey, label, lang, "dir-pic")
@@ -3211,8 +3218,8 @@ def build_photo_links(records):
     return files, paths
 
 
-def load_story_en():
-    p = PHOTO / "i18n" / "stories.en.json"
+def load_story_en(site_key="photo"):
+    p = (PAINT if site_key == "paint" else PHOTO) / "i18n" / "stories.en.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
@@ -3256,7 +3263,7 @@ def record_credit(rec, lang):
     return " · ".join(str(x) for x in parts if x)
 
 
-def story_page(story, lang, records_by_id):
+def story_page(story, lang, records_by_id, site_key="photo"):
     meta = story["meta"]
     sid = meta["id"]
     tr = STORY_EN.get(sid, {})
@@ -3308,49 +3315,57 @@ def story_page(story, lang, records_by_id):
         parts.append('<section class="s-note"><h2>%s</h2><p>%s</p><div class="s-grid">%s</div></section>'
                      % (K.esc(ch.get("title", "")), K.esc(ch.get("text", "")), "".join(items)))
     path = "/stories/%s.html" % sid
+    kicker = "绘画档案" if site_key == "paint" else "影像档案"
+    kicker_en = "Painting dossier" if site_key == "paint" else "Visual dossier"
     body = ('<main class="s-main"><div class="s-kicker">%s · %s</div><h1 class="s-title">%s</h1>'
             '<div class="s-sub">%s%s</div>%s%s</main>'
-            % ("影像档案" if lang == "zh" else "Visual dossier", K.esc(date_en(meta) if lang == "en" else date_label), K.esc(title),
+            % (kicker if lang == "zh" else kicker_en, K.esc(date_en(meta) if lang == "en" else date_label), K.esc(title),
                K.esc(subtitle), (" · " + K.esc(place)) if place else "", fig, "".join(parts)))
     desc = subtitle if len(subtitle) >= 20 else title
-    return K.page("photo", lang, path, title, desc, body, og_type="article", image=image)
+    return K.page(site_key, lang, path, title, desc, body, og_type="article", image=image)
 
 
-def build_stories(records):
+def build_stories(records, site_key="photo"):
     global STORY_EN
-    STORY_EN = load_story_en()
-    stories = [r for r in records if r["collection"] == "stories"]
+    STORY_EN = load_story_en(site_key)
+    want_paint = site_key == "paint"
+    stories = [r for r in records if r["collection"] == "stories" and (PAINT in r["path"].parents) == want_paint]
     for r in stories:
         m = r["meta"]
         tr = STORY_EN.get(m["id"], {})
-        LEGAL_CONTENT_ENTRIES.setdefault("photo", []).append(
+        LEGAL_CONTENT_ENTRIES.setdefault(site_key, []).append(
             {"meta": m, "path": "/stories/%s.html" % m["id"], "section": "stories", "type": "stories",
              "title_zh": m.get("title") or m["id"], "title_en": tr.get("title") or m.get("title") or m["id"],
-             "type_zh": "影像档案", "type_en": "Visual dossier"})
+             "type_zh": "绘画档案" if want_paint else "影像档案",
+             "type_en": "Painting dossier" if want_paint else "Visual dossier"})
     by_id = {r["meta"]["id"]: r for r in records}
     files = {}
     paths = ["/stories/"]
+    label_zh = "绘画档案" if want_paint else "影像档案"
+    label_en = "Painting dossiers" if want_paint else "Visual dossiers"
+    title_zh = "绘画故事" if want_paint else "摄影故事"
+    title_en = "Painting stories" if want_paint else "Photography stories"
     for lang in ("zh", "en"):
         cards = []
         for s in sorted(stories, key=lambda r: str(r["meta"].get("date") or ""), reverse=True):
             meta = s["meta"]
             tr = STORY_EN.get(meta["id"], {})
-            title = clean_title(tr.get("title") or meta.get("title") or meta["id"])
+            title = clean_title((tr.get("title") if lang == "en" else None) or meta.get("title") or meta["id"])
             img, th = story_image(meta.get("cover"), by_id)
             pic = ('<img src="%s" alt="%s" loading="lazy" decoding="async">' % (K.esc(th or img), K.esc(title))) if img else ""
             cards.append('<a class="s-card" href="%s">%s<div class="c"><b>%s</b><span>%s</span></div></a>'
                          % (K.esc(K.lang_path("/stories/%s.html" % meta["id"], lang)), pic,
                             K.esc(title), K.esc(date_en(meta) if lang == "en" else (meta.get("date_label") or meta.get("date") or ""))))
         body = ('<main class="s-main"><h1 class="s-title">%s</h1><div class="s-grid">%s</div></main>'
-                % ("影像档案" if lang == "zh" else "Visual dossiers", "".join(cards)))
+                % (label_zh if lang == "zh" else label_en, "".join(cards)))
         files[K.lang_path("/stories/", lang).lstrip("/") + "index.html"] = K.page(
-            "photo", lang, "/stories/", "影像档案" if lang == "zh" else "Visual dossiers",
-            "摄影故事" if lang == "zh" else "Photography stories", body)
+            site_key, lang, "/stories/", label_zh if lang == "zh" else label_en,
+            title_zh if lang == "zh" else title_en, body)
     for s in stories:
         path = "/stories/%s.html" % s["meta"]["id"]
         paths.append(path)
         for lang in ("zh", "en"):
-            files[K.lang_path(path, lang).lstrip("/")] = story_page(s, lang, by_id)
+            files[K.lang_path(path, lang).lstrip("/")] = story_page(s, lang, by_id, site_key)
     return files, paths
 
 
@@ -3619,12 +3634,12 @@ def main():
     counts, by_site = build_records(records)
     print("record sites", counts)
 
-    paint_files = build_content_site("paint", PAINT, "history",
+    paint_files, paint_paths = build_content_site("paint", PAINT, "history",
                                      ("chapters", "movements", "artists", "periods", "regions", "trails",
                                       "pigments", "tools", "media", "supports", "methods", "trade",
                                       "institutions", "exhibitions", "criticism", "theory", "controversies",
                                       "color-theory", "conservation", "routes", "timeline"),
-                                     "绘画史", "Painting history", records=records,
+                                     "绘画史", "Painting history", records=records, defer_finish=True,
                                      course_spec=PAINT_HISTORY_SPEC if (PAINT / "history_course" / "stages.json").exists() else None)
     painting_files = build_content_site("painting", PAINT, "craft",
                                         ("techniques", "readings", "dialogues", "exercises", "glossary", "materials", "conservation", "looking", "curriculum"),
@@ -3647,8 +3662,10 @@ def main():
     # generates the sitemap/robots/legal/404 once for the whole site, so no
     # hand-rolled sitemap rebuild is needed (a missing column would otherwise
     # silently drop pages from sitemap.xml).
+    paint_story_files, paint_story_paths = build_stories(records, "paint")
+    paint_files = finish_site("paint", {**paint_files, **paint_story_files}, paint_paths + paint_story_paths)
     link_files, link_paths = build_photo_links(records)
-    story_files, story_paths = build_stories(records)
+    story_files, story_paths = build_stories(records, "photo")
     timeline_files, timeline_paths = build_photo_timeline()
     photo_files = finish_site("photo", {**photo_files, **link_files, **story_files, **timeline_files},
                               photo_paths + link_paths + story_paths + timeline_paths)
