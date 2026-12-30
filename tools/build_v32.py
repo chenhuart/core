@@ -185,7 +185,7 @@ PORTAL_DEFS = {
     },
     "paint": {
         "dims": ["chapters", "artists", "movements", "pigments", "timeline"],
-        "extra": [("绘画通史课程", "Painting history course", "/course/", 40, "讲")],
+        "extra": [("绘画通史课程", "Painting history course", "/course/", 44, "讲")],
         "blurb_zh": "从洞窟壁画到当代艺术的绘画史：章节、艺术家、流派、颜料、年表与 8 卷 40 讲通史课程。",
         "blurb_en": "Painting history from cave walls to contemporary art: chapters, artists, movements, pigments, a sourced timeline and an eight-volume, 40-lecture course.",
     },
