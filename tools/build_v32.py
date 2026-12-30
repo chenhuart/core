@@ -3656,7 +3656,7 @@ def main():
                                             "composition", "light", "genres", "film"),
                                            "学拍照", "Learn photography", records=records,
                                            course_spec=PHOTO_CRAFT_SPEC if (PHOTO / "craft_course" / "stages.json").exists() else None)
-    print("content sites", paint_files, painting_files, len(photo_files), photography_files)
+    print("content sites staged", len(paint_files), painting_files, len(photo_files), photography_files)
 
     # photo links and stories are merged into the photo site output; finish_site
     # generates the sitemap/robots/legal/404 once for the whole site, so no
