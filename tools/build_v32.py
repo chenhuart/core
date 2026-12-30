@@ -186,8 +186,8 @@ PORTAL_DEFS = {
     "paint": {
         "dims": ["chapters", "artists", "movements", "pigments", "timeline"],
         "extra": [("绘画通史课程", "Painting history course", "/course/", 44, "讲")],
-        "blurb_zh": "从洞窟壁画到当代艺术的绘画史：章节、艺术家、流派、颜料、年表与 8 卷 40 讲通史课程。",
-        "blurb_en": "Painting history from cave walls to contemporary art: chapters, artists, movements, pigments, a sourced timeline and an eight-volume, 40-lecture course.",
+        "blurb_zh": "从洞窟壁画到当代艺术的绘画史：章节、艺术家、流派、颜料、年表与 8 卷 44 讲通史课程。",
+        "blurb_en": "Painting history from cave walls to contemporary art: chapters, artists, movements, pigments, a sourced timeline and an eight-volume, 44-lecture course.",
     },
     "painting": {
         "dims": ["techniques", "materials", "glossary", "exercises"],
@@ -2835,7 +2835,7 @@ def _site_extras(site_key, lang, course_count):
                 zh_blurb, en_blurb = "从相机、曝光到暗房与数字工作流", "From camera and exposure to darkroom and digital workflow"
             elif site_key == "paint":
                 zh_label, en_label = "绘画通史", "Painting history course"
-                zh_blurb, en_blurb = "8 卷 40 讲，从史前洞窟到数字与人工智能时代", "Eight volumes and 40 lectures from prehistoric caves to digital and AI painting"
+                zh_blurb, en_blurb = "8 卷 44 讲，从史前洞窟到数字与人工智能时代", "Eight volumes and 44 lectures from prehistoric caves to digital and AI painting"
             else:
                 zh_label, en_label = "学画画课程", "Painting course"
                 zh_blurb, en_blurb = "从造型基础到创作与职业路径", "From foundations to creation and professional paths"
