@@ -14,9 +14,9 @@ from urllib.parse import urlparse
 
 import sitekit as K
 
-UPDATED_ZH = "2026年12月27日"
-UPDATED_EN = "27 December 2026"
-UPDATED_ISO = "2026-12-27"
+UPDATED_ZH = "2026年12月31日"
+UPDATED_EN = "31 December 2026"
+UPDATED_ISO = "2026-12-31"
 
 CORE_REPO = "https://github.com/chenhuart/core"
 PAINT_REPO = "https://github.com/chenhuart/painting-history-and-craft"
@@ -619,8 +619,8 @@ def _hub_body(site_key, lang):
                "尘画（Frame & Grain）是一个由个人维护、免费开放的历史影像索引与视觉文化学习项目。本站不设账号、不投放广告、不提供付费服务，也不以出售图片或数据营利。",
                "Frame & Grain is a free, openly accessible index of historical images and a learning resource for visual culture, maintained as a personal non-commercial project. The site has no accounts, no advertising, no paid services, and does not sell images or data.")
     intro += _p(lang,
-                "本页是全网 11 个站点的法律与许可总入口。下面六个文件分别说明使用规则、免责边界、版权与许可、隐私做法、权利通知流程，以及逐条可查的来源台账。",
-                "This page is the legal and licensing hub for all eleven sites in the network. The six documents below set out the terms of use, disclaimer, copyright and licensing, privacy practices, notice-and-takedown process, and the item-by-item sources ledger.")
+                "本页是全网 14 个站点的法律与许可总入口。下面六个文件分别说明使用规则、免责边界、版权与许可、隐私做法、权利通知流程，以及逐条可查的来源台账。",
+                "This page is the legal and licensing hub for all fourteen sites in the network. The six documents below set out the terms of use, disclaimer, copyright and licensing, privacy practices, notice-and-takedown process, and the item-by-item sources ledger.")
     badges = ('<div class="legal-badges">'
               '<span class="legal-badge"><b>MIT</b> %s</span>'
               '<span class="legal-badge"><b>CC BY 4.0</b> %s</span>'
@@ -687,8 +687,8 @@ def _terms_body(site_key, lang):
         "accept"))
     s.append(_sec2(lang, "二、服务性质", "2. Nature of the service",
         _p(lang,
-           "本站是由个人维护的免费、非商业性、开放性历史影像索引与视觉文化学习项目，内容包括绘画史、学画画、摄影史、学拍照、AI 画图、五个图片记录站、课程、图谱、时间线与编辑整理内容。本站不是博物馆、档案馆、官方机构或权利集体管理组织，与任何馆藏机构、艺术家、摄影师、基金会或 AI 服务商不存在代理、合作、担保或授权关系，除非某个页面明确说明。",
-           "The Site is a free, non-commercial, openly accessible index of historical images and a visual-culture learning project maintained by an individual. Its content includes painting history, painting practice, photography history, photography practice, AI image guidance, five image record sites, courses, atlases, timelines and editorial material. The Site is not a museum, archive, official body or collective rights management organisation, and has no agency, partnership, sponsorship, endorsement or licensing relationship with any collection institution, artist, photographer, foundation or AI provider unless a page expressly states otherwise.")
+           "本站是由个人维护的免费、非商业性、开放性历史影像索引与视觉文化学习项目，内容包括绘画史、学画画、摄影史、学拍照、AI 画图、七个图片记录站、课程、图谱、时间线与编辑整理内容。本站不是博物馆、档案馆、官方机构或权利集体管理组织，与任何馆藏机构、艺术家、摄影师、基金会或 AI 服务商不存在代理、合作、担保或授权关系，除非某个页面明确说明。",
+           "The Site is a free, non-commercial, openly accessible index of historical images and a visual-culture learning project maintained by an individual. Its content includes painting history, painting practice, photography history, photography practice, AI image guidance, seven image record sites, courses, atlases, timelines and editorial material. The Site is not a museum, archive, official body or collective rights management organisation, and has no agency, partnership, sponsorship, endorsement or licensing relationship with any collection institution, artist, photographer, foundation or AI provider unless a page expressly states otherwise.")
         + _p(lang,
            "本站内容仅供学习、研究、评论、索引与一般信息参考，不构成法律、投资、财务、医疗、心理咨询或其他专业意见，也不构成对任何作品真伪、权属、价值、历史结论或商业可行性的鉴定或保证。",
            "The content is provided for study, research, commentary, indexing and general information only. It does not constitute legal, investment, financial, medical, psychological or other professional advice, nor any authentication, warranty or opinion on authenticity, ownership, value, historical conclusions or commercial viability of any work.")
@@ -991,7 +991,7 @@ def _copyright_body(site_key, lang):
     lic_table = ('<div class="legal-table-wrap"><table class="legal-table legal-table-narrow">'
                  '<thead><tr><th>%s</th><th>%s</th></tr></thead><tbody>%s</tbody></table></div>'
                  % (esc("许可类型" if zh else "Licence"), esc("使用条件（摘要）" if zh else "Conditions (summary)"), rows_html))
-    s.append(_sec2(lang, "六、来源核验与免责", "6. Source verification and no warranty",
+    s.append(_sec2(lang, "五、来源核验与免责", "5. Source verification and no warranty",
         _p(lang,
            "Wikimedia Commons 等开放平台明确声明其不保证上传者填写的许可或作者信息正确；博物馆、图书馆与聚合平台的著录也可能变更、出错或受网络限制。我们在来源台账中记录来源页地址、许可名称与快照信息，但这只是整理时的记录，不构成权利担保。",
            "Open platforms such as Wikimedia Commons expressly state that they do not guarantee the accuracy of licences or creator details supplied by uploaders; catalogue data from museums, libraries and aggregators may also change, contain errors or be unavailable. Our sources ledger records source-page URLs, licence names and snapshot information as they stood at build time, but this is a record only and not a warranty of title.")
@@ -999,7 +999,7 @@ def _copyright_body(site_key, lang):
            "如果您打算将第三方图片用于商业广告、商品、出版、人工智能训练、商标或其他高价值用途，请直接访问原始来源页核验，并保留截图、许可文本与授权记录；必要时请寻求当地律师意见。",
            "If you intend to use a third-party image in advertising, merchandise, publishing, AI training, trade-marks or other high-value contexts, verify it on the original source page and keep screenshots, licence texts and permissions; obtain local legal advice where necessary."),
         "verification"))
-    s.append(_sec2(lang, "七、AI 生成图像", "7. AI-generated images",
+    s.append(_sec2(lang, "六、AI 生成图像", "6. AI-generated images",
         _p(lang,
            "AI 影像库（aiera.chenhua.net）与 AI 画图中的 12 条 AI 图像记录标注为“AI 生成 · 项目原创”，由本项目使用生成式 AI 工具制作，并公开提示词、模型版本、生成日期、限制与披露说明。在适用法律承认相关权利的范围内，我们将其以 CC BY 4.0 发布；在不受著作权保护的法域，您无须取得许可即可使用，但仍建议署名并不得虚假声称其为历史照片或现实证据。",
            "The 12 AI image records in the AI Image Archive (aiera.chenhua.net) and the AI Images site are marked “AI-generated · project original”. They were produced for this project with generative AI tools, and their prompts, model versions, creation dates, limitations and disclosures are published. To the extent applicable law recognises rights in them, we license them under CC BY 4.0; in jurisdictions where they attract no copyright, you need no permission to use them, but attribution is still recommended and you must not present them as historical photographs or real evidence.")
@@ -1007,14 +1007,14 @@ def _copyright_body(site_key, lang):
            "AI 生成结果可能与已有作品、人物或商标相似，也可能在若干法域不被认为是人类作者的独创作品。我们不保证其唯一性、非侵权性、可注册性或商业价值；文件或页面中另有第三方提示词、参考图或素材的，按其标注处理。",
            "AI outputs may resemble existing works, people or trade-marks, and in some jurisdictions may not qualify as original works of human authorship. We do not warrant their uniqueness, non-infringement, registrability or commercial value; where prompts, reference images or assets come from third parties, their own credits apply."),
         "ai"))
-    s.append(_sec2(lang, "八、许可更正与权利通知", "8. Licence corrections and rights notices",
+    s.append(_sec2(lang, "七、许可更正与权利通知", "7. Licence corrections and rights notices",
         _p(lang,
            "如果您是图片、文字、设计或代码的权利人，认为某条记录的作者、来源、许可或使用方式有误，或认为本站侵犯了您的权利，请按%s提交通知。我们核实后会及时更正署名、替换来源、调整许可标注或隐藏、下架相关内容。"
            % _int(K.lang_path("/legal/takedown/", lang), "权利通知与下架"),
            "If you hold rights in an image, text, design or code and believe a record’s creator, source, licence or use is wrong, or that the Site infringes your rights, please submit a notice under the %s. Once verified, we will promptly correct the credit, replace the source, adjust the licence label, or hide or remove the material."
            % _int(K.lang_path("/legal/takedown/", lang), "Notice & Takedown")),
         "notices"))
-    s.append(_sec2(lang, "九、许可原文与声明", "9. Licence texts and statement",
+    s.append(_sec2(lang, "八、许可原文与声明", "8. Licence texts and statement",
         _p(lang,
            "MIT 许可原文：%s。CC BY 4.0 许可原文与中文摘要：%s、%s。第三方许可请按各记录页提供的链接查阅。本站法律文件不构成法律意见；中英文版本如有不一致，以中文版本为准。"
            % (_a(MIT_URL, "MIT License"), _a(CC_BY, "CC BY 4.0"), _a(CC_BY_ZH, "CC BY 4.0 中文摘要")),
@@ -1036,8 +1036,8 @@ def _privacy_body(site_key, lang):
     s = []
     s.append(_sec2(lang, "一、概述与适用范围", "1. Overview and scope",
         _p(lang,
-           "本说明适用于尘画主站与全部分站（chenhua.net 及 *.chenhua.net 下的 11 个站点），说明我们如何处理与您有关的个人信息及您在浏览器中的偏好设置。我们尽量采用最少收集、最少处理的设计。",
-           "This notice applies to the main site and all satellite sites in the Frame & Grain network (chenhua.net and the eleven sites under *.chenhua.net) and explains how we handle personal information and browser preferences. We follow a data-minimisation design.")
+           "本说明适用于尘画主站与全部分站（chenhua.net 及 *.chenhua.net 下的 14 个站点），说明我们如何处理与您有关的个人信息及您在浏览器中的偏好设置。我们尽量采用最少收集、最少处理的设计。",
+           "This notice applies to the main site and all satellite sites in the Frame & Grain network (chenhua.net and the fourteen sites under *.chenhua.net) and explains how we handle personal information and browser preferences. We follow a data-minimisation design.")
         + _p(lang,
            "如您单纯浏览本站静态页面，不需要注册账号、登录、付费或提交任何个人信息。本说明不适用于您点击后访问的第三方网站，也不适用于第三方网站上的表单、支付或账号服务。",
            "Browsing our static pages does not require an account, login, payment or submission of personal information. This notice does not apply to third-party sites you reach by following links, nor to forms, payments or accounts on those sites."),
@@ -1211,8 +1211,8 @@ def _takedown_body(site_key, lang):
         "privacy"))
     s.append(_sec2(lang, "七、处理范围与限制", "7. Scope and limits of removal",
         _p(lang,
-           "我们的处理范围限于由我们运营并控制的本站 11 个站点及其内容仓库。我们无法删除或控制：搜索引擎缓存或快照、互联网档案馆等第三方归档服务、其他网站的转载或抓取副本、已经下载到您或他人设备上的文件、公开仓库的 fork 或镜像。如涉及上述第三方，建议您直接联系相应服务商；在适当情况下，我们可协助转交或提供公开链接。",
-           "Our action is limited to the eleven sites and content repositories operated and controlled by us. We cannot delete or control search-engine caches or snapshots, third-party archives such as the Internet Archive, copies republished or scraped by other sites, files already downloaded to devices, or forks and mirrors of public repositories. For those, please contact the relevant provider directly; where appropriate we may help forward a notice or provide public links.")
+           "我们的处理范围限于由我们运营并控制的本站 14 个站点及其内容仓库。我们无法删除或控制：搜索引擎缓存或快照、互联网档案馆等第三方归档服务、其他网站的转载或抓取副本、已经下载到您或他人设备上的文件、公开仓库的 fork 或镜像。如涉及上述第三方，建议您直接联系相应服务商；在适当情况下，我们可协助转交或提供公开链接。",
+           "Our action is limited to the fourteen sites and content repositories operated and controlled by us. We cannot delete or control search-engine caches or snapshots, third-party archives such as the Internet Archive, copies republished or scraped by other sites, files already downloaded to devices, or forks and mirrors of public repositories. For those, please contact the relevant provider directly; where appropriate we may help forward a notice or provide public links.")
         + _p(lang,
            "公开仓库中的内容一旦被他人复制、fork 或缓存，客观上无法保证完全收回；我们会按流程处理原仓库与本站页面，并把可公开的移除记录登记在仓库中，不包含您的身份隐私信息。",
            "Once public repository content has been copied, forked or cached by others, it cannot objectively be fully recalled; we will process the original repository and Site pages under this procedure and may log a public removal record in the repository without your private identity details."),
