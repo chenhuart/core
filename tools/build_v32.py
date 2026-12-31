@@ -3388,7 +3388,23 @@ def _library_ai_pick(items):
     return random.Random(date.today().toordinal() * 131 + 99).choice(pool) if pool else None
 
 
-def _library_card(site_key, lang, count, rec=None, ai_meta=None):
+def _library_pool(items, salt, limit=12):
+    """Candidate covers for one collection card — the page JS picks one at random per load."""
+    cands = []
+    for rec in items:
+        image, _thumb = image_url(rec)
+        if image:
+            cands.append((image, rec))
+    if not cands:
+        return []
+    rnd = random.Random(date.today().toordinal() * 131 + salt)
+    if len(cands) > limit:
+        return rnd.sample(cands, limit)
+    rnd.shuffle(cands)
+    return cands
+
+
+def _library_card(site_key, lang, count, rec=None, ai_meta=None, pool=None):
     meta = K.site_meta(site_key)
     title = meta["zh"] if lang == "zh" else meta["en"]
     tagline = meta["tagline_zh"] if lang == "zh" else meta["tagline_en"]
@@ -3403,8 +3419,13 @@ def _library_card(site_key, lang, count, rec=None, ai_meta=None):
     elif rec:
         image, _thumb = image_url(rec)
         alt = record_title(rec["meta"], lang) or title
-    pic = ('<img class="lib-card-img" src="%s" alt="%s" loading="eager" decoding="async">'
-           % (K.esc(image), K.esc(alt))) if image else '<span class="lib-card-img lib-card-fallback"></span>'
+    pool_attr = ""
+    if pool and len(pool) > 1:
+        pool_attr = ' data-cat-pool="%s" data-cat-alt-pool="%s"' % (
+            K.esc(json.dumps([p[0] for p in pool])),
+            K.esc(json.dumps([p[1] for p in pool], ensure_ascii=False)))
+    pic = ('<img class="lib-card-img" src="%s" alt="%s"%s loading="eager" decoding="async">'
+           % (K.esc(image), K.esc(alt), pool_attr)) if image else '<span class="lib-card-img lib-card-fallback"></span>'
     count_text = ("%d 条记录" if lang == "zh" else "%d records") % count
     go = "进入影像库 →" if lang == "zh" else "Enter collection →"
     return ('<a class="lib-card" href="%s" aria-label="%s">%s<div class="lib-card-copy">'
@@ -3722,20 +3743,35 @@ def main():
                        grid))
             files[K.lang_path("/", lang).lstrip("/") + "index.html"] = K.page("main", lang, "/", "尘画" if lang == "zh" else "Frame & Grain",
                                                                               "历史影像索引" if lang == "zh" else "Historical image index", body)
-        # images portal: one full-bleed image per collection, chosen daily
+        # images portal: every collection cover is random on each page load (data-cat-pool);
+        # the daily pick is kept as the no-JS initial image.
         ai_images = ai_load("images")
         library_picks = {
             key: _library_pick(by_site[key], idx)
             for idx, key in enumerate(RECORD_SITES) if key != "aiera"
         }
+        library_pools = {}
+        for idx, key in enumerate(RECORD_SITES):
+            if key == "aiera":
+                continue
+            fallback = K.site_meta(key)["zh" if lang == "zh" else "en"]
+            library_pools[key] = [(u, record_title(r["meta"], lang) or fallback)
+                                  for u, r in _library_pool(by_site[key], idx)]
         ai_pick = _library_ai_pick(ai_images)
+        ai_pool = []
+        for it in ai_images:
+            u = str(it["meta"].get("image") or "")
+            if u.startswith("/"):
+                u = "https://aiera.chenhua.net" + u
+            if u:
+                ai_pool.append((u, K.pick(it["meta"], "alt", lang, K.site_meta("aiera")["zh" if lang == "zh" else "en"])))
         lib_cards = []
         for key in RECORD_SITES:
             if key == "aiera":
-                lib_cards.append(_library_card(key, lang, len(ai_images), ai_meta=(ai_pick["meta"] if ai_pick else None)))
+                lib_cards.append(_library_card(key, lang, len(ai_images), ai_meta=(ai_pick["meta"] if ai_pick else None), pool=ai_pool))
             else:
                 rec = library_picks.get(key)
-                lib_cards.append(_library_card(key, lang, len(by_site[key]), rec=rec))
+                lib_cards.append(_library_card(key, lang, len(by_site[key]), rec=rec, pool=library_pools.get(key)))
         lib = "".join(lib_cards)
         hero_pics = []
         for key in RECORD_SITES:
@@ -3765,16 +3801,16 @@ def main():
                 '</div></section>'
                 % (hero_media, K.esc("INDEX · EIGHT COLLECTIONS"),
                    K.esc("图片库" if lang == "zh" else "Image Library"),
-                   K.esc("按世纪与媒介进入。每个入口都用一张当日选取的代表影像作为封面。" if lang == "zh"
-                         else "Enter by century and medium. Each door uses a representative image selected for the day."),
-                   K.esc("8 个影像库 · 每天更换封面" if lang == "zh" else "8 collections · new covers each day")))
+                   K.esc("按世纪与媒介进入。每个入口的封面每次载入都随机换一张。" if lang == "zh"
+                         else "Enter by century and medium. Each door shows a randomly picked cover on every page load."),
+                   K.esc("8 个影像库 · 每次载入随机封面" if lang == "zh" else "8 collections · random cover on every load")))
         body = ('<main class="hd lib-home">%s<div class="s-main lib-main">'
                 '<div class="lib-grid">%s</div></div></main>' % (hero, lib))
         files[K.lang_path("/images/", lang).lstrip("/") + "index.html"] = K.page(
             "main", lang, "/images/", "图片库" if lang == "zh" else "Image Library",
-            "按世纪与媒介进入八个影像库；每个入口以一张当日选取的代表作品为封面，先看图像，再读记录。"
+            "按世纪与媒介进入八个影像库；每个入口每次载入都从该影像库随机换一张封面，先看图像，再读记录。"
             if lang == "zh" else
-            "Enter eight image libraries by century and medium; each door opens with a representative work selected for the day. Look first, then read the record.",
+            "Enter eight image libraries by century and medium; each door shows a randomly picked cover from its collection on every load. Look first, then read the record.",
             body, extra_head='<link rel="stylesheet" href="/assets/home.css?v=%s">' % K.BUILD_ID)
     finish_site("main", files, ["/", "/images/", "/atlas/"] + today_paths)
 
