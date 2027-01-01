@@ -191,9 +191,9 @@ PORTAL_DEFS = {
     },
     "painting": {
         "dims": ["techniques", "materials", "glossary", "exercises"],
-        "extra": [("学画画课程", "Painting course", "/course/", 163, "课")],
-        "blurb_zh": "从起稿、罩染到材料与观看：技法、材料、术语、练习与完整课程，按自己的节奏进入。",
-        "blurb_en": "From underpainting and glazing to materials and looking: techniques, materials, terms, exercises and a complete course.",
+        "extra": [],
+        "blurb_zh": "从起稿、罩染到材料与观看：技法、材料、术语、练习与修复，按自己的节奏进入。",
+        "blurb_en": "From underpainting and glazing to materials and looking: techniques, materials, terms, exercises and conservation, at your own pace.",
     },
     "ai": {
         "dims": ["basics", "prompt", "models", "tools"],

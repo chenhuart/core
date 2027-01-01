@@ -396,7 +396,7 @@ CROSS_QUESTIONS = [
        [("painting", "/craft/atlas/", "学画画 · 技法图谱", "Learn to paint · Atlas"),
         ("painting", "/craft/materials/gesso.html", "底料", "Gesso"),
         ("painting", "/craft/techniques/glazing.html", "罩染", "Glazing"),
-        ("painting", "/course/", "学画画课程", "Learn-to-paint course")]),
+        ("painting", "/craft/exercises/", "学画画 · 练习索引", "Learn to paint · Exercises")]),
     _q("25 种摄影工艺怎么排？", "How do 25 photographic processes fit together?",
        "从银版到数字传感器，工艺不是清单，而是一条成像链。",
        "From daguerreotype to digital sensor, processes form an imaging chain, not a list.",
@@ -459,10 +459,10 @@ VOLUMES = [
      [("/history/atlas/", "绘画图谱", "Atlas"), ("/history/periods/", "14 个时期", "14 periods"),
       ("/history/movements/", "60 个流派", "60 movements"), ("/course/", "40 讲课程", "40 lessons")]),
     ("painting", "第五册", "Vol. 5", "学画画", "Learn to Paint",
-     "从起稿、罩染到材料与观看：技法、材料、术语、练习与 163 课。",
-     "From underdrawing and glazing to materials and looking: techniques, materials, terms, practice and 163 lessons.",
+     "从起稿、罩染到材料与观看：技法、材料、术语、练习与观看训练。",
+     "From underdrawing and glazing to materials and looking: techniques, materials, terms, practice and looking.",
      [("/craft/atlas/", "学习图谱", "Atlas"), ("/craft/techniques/", "技法", "Techniques"),
-      ("/craft/exercises/", "练习", "Exercises"), ("/course/", "163 课", "163 lessons")]),
+      ("/craft/exercises/", "练习", "Exercises"), ("/craft/looking/", "观看", "Looking")]),
     ("ai", "第三册", "Vol. 3", "AI 画图", "AI Images",
      "从提示词到本地部署：方法、配方、对照、声明与 89 节课程。",
      "From prompts to local deployment: methods, recipes, comparisons, disclosure and 89 lessons.",
@@ -732,7 +732,7 @@ def painting_ladder_html(lang):
             ("进阶", "Intermediate", _ys("晕涂", "Sfumato", lang), "/craft/techniques/sfumato.html",
              _ys("拼贴/照相蒙太奇", "Collage", lang), "/craft/techniques/collage.html"),
             ("精通", "Advanced", _ys("修复", "Conservation", lang), "/craft/conservation/",
-             _ys("163 课课程", "163 lessons", lang), "/course/"),
+             _ys("对读", "Dialogues", lang), "/craft/dialogues/"),
         ]),
     ]
     cols = []
@@ -1489,8 +1489,8 @@ def page_paint_atlas_html(lang, images):
 
 def _craft_index_note(lang, site_key, total, course_count):
     if site_key == "painting":
-        return _ys("按 9 个维度浏览全部 %d 篇目录条目；163 课、技法、材料、术语与练习都在这里。" % total,
-                   "Browse all %d entries across 9 dimensions: 163 lessons, techniques, materials, terms and exercises." % total, lang)
+        return _ys("按 9 个维度浏览全部 %d 篇目录条目；技法、材料、术语、练习与观看都在这里。" % total,
+                   "Browse all %d entries across 9 dimensions: techniques, materials, terms, exercises and looking." % total, lang)
     return _ys("按 14 个维度浏览全部 %d 篇目录条目；117 课、25 种工艺、构图、用光与术语都在这里。" % total,
                "Browse all %d entries across 14 dimensions: 117 lessons, 25 processes, composition, light and terms." % total, lang)
 
@@ -1549,7 +1549,7 @@ def home_painting(lang, records, images, records_by_id, index_html, total, cours
                         {"label": "底色层", "href": _painting("/craft/techniques/underpainting.html", lang)},
                         {"label": "水彩", "href": _painting("/craft/techniques/watercolor.html", lang)},
                         {"label": "观看训练", "href": _painting("/craft/looking/", lang)},
-                        {"label": "学画画课程", "href": _painting("/course/", lang)}], "tone-time"),
+                        {"label": "学习图谱", "href": _painting("/craft/atlas/", lang)}], "tone-time"),
             _path_card(_ys("路径二 · 进阶", "Path 2 · Next level", lang), _ys("会画一点，想系统进阶", "You can paint a little; now get systematic", lang),
                        _ys("把透视、明暗、罩染与材料连成一条线。", "Connect perspective, chiaroscuro, glazing and materials.", lang),
                        [{"label": "线性透视", "href": _painting("/craft/techniques/linear-perspective.html", lang)},
@@ -1565,11 +1565,11 @@ def home_painting(lang, records, images, records_by_id, index_html, total, cours
                         {"label": "金底", "href": _painting("/craft/techniques/gold-ground.html", lang)},
                         {"label": "蛋彩", "href": _painting("/craft/techniques/tempera.html", lang)},
                         {"label": "修复", "href": _painting("/craft/conservation/", lang)},
-                        {"label": "163 课课程", "href": _painting("/course/", lang)}], "tone-theme")))
+                        {"label": "材料索引", "href": _painting("/craft/materials/", lang)}], "tone-theme")))
     paths = _band("03", _ys("阅读路径 · 三条学习路线", "Reading paths · three study routes", lang),
                   _ys("按你现在的位置进入；每条路线 5–6 步。",
                       "Enter from where you are now; each route is five to six steps.", lang),
-                  paths_body, _painting("/course/", lang), _ys("全部 163 课", "All 163 lessons", lang), "paths")
+                  paths_body, _painting("/craft/glossary/", lang), _ys("术语索引", "Glossary", lang), "paths")
     # 04 Editor: today plates + three steps
     steps = item.get("steps") or []
     step_cards = []
@@ -1593,7 +1593,7 @@ def home_painting(lang, records, images, records_by_id, index_html, total, cours
     editor = _band("04", _ys("今日编辑台", "Editor's desk", lang),
                    _ys("每日轮换收在这里；图版可切换，三步跟着今天这篇技法走。",
                        "The daily rotation sits here; plates switch with today's technique, and the three steps follow it.", lang),
-                   editor_body, _painting("/course/", lang), _ys("163 课课程", "163 lessons", lang), "editor", "atl-editor-band")
+                   editor_body, _painting("/craft/", lang), _ys("全部内容", "All entries", lang), "editor", "atl-editor-band")
     index = _band("05", _ys("全站总目 · 9 个维度", "Full index · 9 dimensions", lang),
                   _ys("要查技法、材料、术语或练习，从这里找。",
                       "Looking for a technique, material, term or exercise? Start here.", lang),
