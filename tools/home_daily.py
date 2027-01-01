@@ -40,6 +40,46 @@ THEME_EN = {
 EN_RECORDS = K.load_en_records(PAINT, PHOTO)
 
 
+# ---- Round 50: sensitive (nudity / erotic art) exclusion --------------------
+# repos/core/data/sensitive_records.json is written together with the
+# `sensitive: true` front-matter flags on the records themselves. Sensitive
+# images never enter the daily pools, topic strips, chapter cards or any other
+# homepage recommendation slot.
+def _load_sensitive_registry():
+    path = ROOT / "repos" / "core" / "data" / "sensitive_records.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set(), set()
+    return set(data.get("ids") or []), set(data.get("images") or [])
+
+
+SENSITIVE_IDS, SENSITIVE_IMAGES = _load_sensitive_registry()
+
+
+def is_sensitive_meta(meta):
+    if not isinstance(meta, dict):
+        return False
+    return str(meta.get("sensitive") or "").strip().lower() in ("1", "true", "yes")
+
+
+def _is_sensitive_image(url):
+    if not url:
+        return False
+    base = str(url).split("?", 1)[0].rsplit("/", 1)[-1]
+    return base in SENSITIVE_IMAGES
+
+
+def is_sensitive_record(rid, meta=None):
+    if rid and str(rid) in SENSITIVE_IDS:
+        return True
+    return is_sensitive_meta(meta)
+
+
+def _drop_sensitive_images(items):
+    return [x for x in items if not (isinstance(x, dict) and _is_sensitive_image(x.get("i")))]
+
+
 def _has_cjk(value):
     return bool(re.search(r"[\u4e00-\u9fff]", str(value or "")))
 
@@ -93,6 +133,8 @@ def _century_of(meta):
 
 
 def _image(images, rid, meta=None):
+    if is_sensitive_record(rid, meta):
+        return ("", "")
     hit = images.get(rid or "")
     if hit and hit.get("target"):
         cent = hit.get("century") or ""
@@ -102,11 +144,16 @@ def _image(images, rid, meta=None):
             rel = target.split(marker, 1)[1]
             host = K.split_site_for_target(target) or cent
             base = "https://%s.chenhua.net" % host
+            if _is_sensitive_image(base + "/" + rel):
+                return ("", "")
             return (base + "/" + rel, base + "/thumbs/" + rel)
     if meta:
         src = str(meta.get("image") or "").strip()
         if src.startswith("/") or (src.startswith("https://") and "chenhua.net/" in src):
-            return K.rewrite_legacy_url(src), ""
+            url = K.rewrite_legacy_url(src)
+            if _is_sensitive_image(url):
+                return ("", "")
+            return (url, "")
     return "", ""
 
 
@@ -182,7 +229,7 @@ def calendar_days(lang="zh"):
     try:
         data = json.loads(snapshot.read_text(encoding="utf-8"))
         if data.get(lang):
-            return data[lang]
+            return _drop_sensitive_images(data[lang])
     except (OSError, ValueError):
         pass
     path = ROOT / "repos" / "paint" / "history" / "calendar.html"
@@ -204,7 +251,7 @@ def calendar_days(lang="zh"):
             "i": K.rewrite_legacy_url(H.unescape(img).strip()),
             "m": [H.unescape(title).strip()] if title else [],
         })
-    return days
+    return _drop_sensitive_images(days)
 
 
 def _topic_sets(records, images, collection, lang, limit=8, size=6):
@@ -636,7 +683,7 @@ def today_days(lang="zh"):
     try:
         data = json.loads(snapshot.read_text(encoding="utf-8"))
         if data.get(lang):
-            return [_apply_today_article(dict(x), lang) for x in data[lang]]
+            return _drop_sensitive_images([_apply_today_article(dict(x), lang) for x in data[lang]])
     except (OSError, ValueError):
         pass
     base = MAIN / "today"
@@ -681,7 +728,7 @@ def today_days(lang="zh"):
             "i": cover,
             "desc": desc,
         })
-    return [_apply_today_article(dict(x), lang) for x in days]
+    return _drop_sensitive_images([_apply_today_article(dict(x), lang) for x in days])
 
 
 def _span_text(fragment, lang):

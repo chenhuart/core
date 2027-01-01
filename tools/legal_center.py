@@ -14,9 +14,9 @@ from urllib.parse import urlparse
 
 import sitekit as K
 
-UPDATED_ZH = "2026年12月31日"
-UPDATED_EN = "31 December 2026"
-UPDATED_ISO = "2026-12-31"
+UPDATED_ZH = "2027年1月1日"
+UPDATED_EN = "1 January 2027"
+UPDATED_ISO = "2027-01-01"
 
 CORE_REPO = "https://github.com/chenhuart/core"
 PAINT_REPO = "https://github.com/chenhuart/painting-history-and-craft"
@@ -817,6 +817,9 @@ def _disclaimer_body(site_key, lang):
         + _p(lang,
            "部分内容可能不适合未成年人或在特定地区、文化或职场环境中浏览。您应根据自己的情况决定是否继续浏览；如需限制未成年人访问，请使用设备或浏览器提供的家长控制工具。",
            "Some material may not be suitable for minors or for viewing in particular regions, cultures or workplaces. You should decide whether to continue viewing; use parental-control tools on your device or browser if you need to restrict a minor’s access.")
+        + _p(lang,
+           "对含裸体或情色题材的历史作品，本站仅在艺术史与视觉文化研究的语境中呈现：相关记录页顶部有明确提示，不会进入首页推荐、随机封面或分类图池；对极少数明确描写性行为的作品，图像默认做模糊处理，须读者主动点击后才显示。本站不设此类题材的聚合专区，也不以此类内容进行推广。",
+           "Historical works containing nudity or erotic themes are presented only in the context of art history and visual-culture study: the record page carries a clear notice at the top, and such images never enter homepage recommendations, random covers or category picture pools. For the very few works that explicitly depict sexual acts, the image is blurred by default and appears only after the reader chooses to reveal it. We do not run an aggregated section for such material and do not promote it.")
         + _p(lang,
            "如您认为某一历史记录存在错误、不当呈现或涉及您的合法权利，请按%s提出更正或下架请求。"
            % _int(K.lang_path("/legal/takedown/", lang), "权利通知与下架"),

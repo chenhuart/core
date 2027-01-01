@@ -187,6 +187,11 @@ def init(records, image_url_fn, paint_repo, photo_repo, ai_repo, timeline_nodes=
             return imgs_by_id[rid]
         rec = rec_index.get(rid)
         u = ""
+        # Round 50: records flagged `sensitive: true` (nudity / erotic art) never
+        # enter a category or theme picture pool, so they cannot show up as a
+        # random cover anywhere.
+        if rec and str((rec.get("meta") or {}).get("sensitive") or "").strip().lower() in ("1", "true", "yes"):
+            rec = None
         if rec:
             try:
                 image, thumb = image_url_fn(rec)

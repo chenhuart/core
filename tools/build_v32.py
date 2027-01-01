@@ -430,6 +430,71 @@ def image_url(rec, century=None):
     return "", ""
 
 
+# ---- Round 50: sensitive (nudity / erotic art) handling ---------------------
+# Records carrying `sensitive: true` keep their record page (with a notice at
+# the top) but are excluded from every random-cover pool, category pool and
+# homepage recommendation. Records with `sensitive_level: explicit` (works that
+# explicitly depict sexual acts) get their image blurred behind a click-to-show
+# veil. The image registry lives in repos/core/data/sensitive_records.json.
+def is_sensitive(rec):
+    meta = rec.get("meta") if isinstance(rec, dict) else None
+    if not isinstance(meta, dict):
+        return False
+    return str(meta.get("sensitive") or "").strip().lower() in ("1", "true", "yes")
+
+
+def is_explicit(rec):
+    if not is_sensitive(rec):
+        return False
+    return str(rec["meta"].get("sensitive_level") or "").strip().lower() == "explicit"
+
+
+SENS_BADGE_ZH = "含裸体题材"
+SENS_BADGE_EN = "Nudity"
+SENS_BADGE_X_ZH = "含明确性题材"
+SENS_BADGE_X_EN = "Explicit"
+
+
+def sensitive_notice(lang, explicit=False, page=False):
+    """Top-of-page notice for a sensitive record / page.
+
+    page=True is for article, story and work pages whose illustrations include a
+    sensitive artwork (the wording says "本页插图" instead of "本记录").
+    """
+    if explicit:
+        zh = ("本记录含明确描写性行为的艺术作品，图片已模糊处理。内容仅作艺术史与视觉文化研究参考，"
+              "不适合未成年人；如需查看，请点击下方按钮。")
+        en = ("This record contains a historical artwork that explicitly depicts sexual acts. "
+              "The image is blurred; it is presented for art-history and visual-culture study only, "
+              "is not suitable for minors, and can be revealed with the button below.")
+        label_zh, label_en = "敏感内容 · 明确性题材", "Sensitive content · explicit"
+    elif page:
+        zh = "本页插图含裸体题材艺术作品，仅供艺术史学习参考。"
+        en = "This page includes an artwork with nudity; it is presented for art-history study only."
+        label_zh, label_en = "敏感内容提示", "Sensitive content"
+    else:
+        zh = "本记录含裸体题材艺术作品，仅供艺术史学习参考。"
+        en = "This record contains an artwork with nudity; it is presented for art-history study only."
+        label_zh, label_en = "敏感内容提示", "Sensitive content"
+    return ('<div class="s-sensbar%s" role="note"><b>%s</b><span>%s</span></div>'
+            % (" is-explicit" if explicit else "",
+               K.esc(label_zh if lang == "zh" else label_en),
+               K.esc(zh if lang == "zh" else en)))
+
+
+def meta_has_sensitive_visual(meta):
+    """True when an article page embeds a sensitive record as its hero or a figure."""
+    if not isinstance(meta, dict):
+        return False
+    rid = str(meta.get("hero") or "")
+    if rid and is_sensitive(RECORD_INDEX.get(rid)):
+        return True
+    for fig in (meta.get("figures") or []):
+        if isinstance(fig, dict) and is_sensitive(RECORD_INDEX.get(str(fig.get("record") or ""))):
+            return True
+    return False
+
+
 def clean_title(text, limit=120):
     text = str(text or "").replace("\r", "").strip()
     text = text.split("\n", 1)[0].strip()
@@ -852,8 +917,14 @@ def card_html(rec, lang, site_key):
         img = '<img src="%s" alt="%s" loading="lazy" decoding="async">' % (K.esc(thumb or image), K.esc(title))
     else:
         img = '<span class="card-noimg">%s</span>' % K.esc(title[:1])
-    return ('<a class="s-card" href="%s">%s<div class="c"><b>%s</b><span>%s</span></div></a>'
-            % (K.esc(href), img, K.esc(title), K.esc(year)))
+    badge = ""
+    if is_sensitive(rec):
+        if is_explicit(rec):
+            badge = '<em class="rec-sens rec-sens-x">%s</em>' % (SENS_BADGE_X_ZH if lang == "zh" else SENS_BADGE_X_EN)
+        else:
+            badge = '<em class="rec-sens">%s</em>' % (SENS_BADGE_ZH if lang == "zh" else SENS_BADGE_EN)
+    return ('<a class="s-card" href="%s">%s<div class="c">%s<b>%s</b><span>%s</span></div></a>'
+            % (K.esc(href), img, badge, K.esc(title), K.esc(year)))
 
 
 def page_intro(lang, zh, en):
@@ -2209,14 +2280,30 @@ def record_page(rec, lang, all_records):
     else:
         note_html = ""
     fig = ""
-    if image:
+    sens = is_sensitive(rec)
+    expl = is_explicit(rec)
+    fig_caption = K.esc(" · ".join(str(x) for x in [meta_en(meta, "creator") if lang == "en" else K.pick(meta, "creator", lang),
+                                                meta_en(meta, "source_short") if lang == "en" else K.pick(meta, "source_short", lang),
+                                                meta_en(meta, "license") if lang == "en" else meta.get("license")] if x))
+    if image and expl:
+        # Round 50: works explicitly depicting sexual acts keep the record text;
+        # the image stays behind a blur veil until the reader chooses to reveal it.
+        fig = ('<figure class="s-figure is-explicit" data-sens-figure>'
+               '<div class="sens-media">'
+               '<img class="sens-img" src="%s" alt="%s" decoding="async">'
+               '<div class="sens-veil"><span>%s</span>'
+               '<button type="button" class="s-btn gold" data-sens-reveal aria-pressed="false">%s</button>'
+               '</div></div>'
+               '<figcaption>%s</figcaption></figure>'
+               % (K.esc(thumb or image), K.esc(title),
+                  K.esc("图像已模糊处理" if lang == "zh" else "Image blurred"),
+                  K.esc("显示原图" if lang == "zh" else "Show image"),
+                  fig_caption))
+    elif image:
         fig = ('<figure class="s-figure"><a href="%s" target="_blank" rel="noopener">'
                '<img src="%s" alt="%s" fetchpriority="high" decoding="async"></a>'
                '<figcaption>%s</figcaption></figure>'
-               % (K.esc(image), K.esc(thumb or image), K.esc(title),
-                  K.esc(" · ".join(str(x) for x in [meta_en(meta, "creator") if lang == "en" else K.pick(meta, "creator", lang),
-                                                     meta_en(meta, "source_short") if lang == "en" else K.pick(meta, "source_short", lang),
-                                                     meta_en(meta, "license") if lang == "en" else meta.get("license")] if x))))
+               % (K.esc(image), K.esc(thumb or image), K.esc(title), fig_caption))
     elif IMAGES.get(meta["id"]) or meta.get("image") or meta.get("source_image"):
         fig = '<p class="s-dek">%s</p>' % K.esc(
             "Image withheld for licensing or compliance reasons; source and licence details are below."
@@ -2235,7 +2322,8 @@ def record_page(rec, lang, all_records):
     actions.append('<a class="s-btn gold" href="%s">%s</a>' % (
         K.esc(K.origin(site_key) + K.lang_path("/records/" if rec["collection"] != "links" else "/", lang)),
         "Back to the century" if lang == "en" else "返回本世纪"))
-    related = [r for r in all_records if r is not rec and r["collection"] == rec["collection"] and record_site(r) == site_key][:4]
+    related = [r for r in all_records if r is not rec and r["collection"] == rec["collection"]
+               and record_site(r) == site_key and not is_sensitive(r)][:4]
     related_html = ""
     if related:
         related_html = ('<section class="s-related"><h2>%s</h2><div class="s-grid">%s</div></section>'
@@ -2256,25 +2344,26 @@ def record_page(rec, lang, all_records):
         "isPartOf": K.origin(site_key) + "/",
         "inLanguage": ["zh-CN", "en"],
     }
-    if image:
+    if image and not expl:
         ld["contentUrl"] = image
         ld["thumbnailUrl"] = thumb or image
     extra = '<script type="application/ld+json">%s</script>\n' % json.dumps(ld, ensure_ascii=False)
     kicker = {"paintings": ("绘画记录", "Painting record"), "photos": ("照片记录", "Photograph record"),
               "objects": ("器物记录", "Object record"), "links": ("外链卡", "External link card")}[rec["collection"]]
-    body = ('<main class="s-main"><div class="s-kicker">%s · %s</div>'
+    notice = sensitive_notice(lang, expl) if sens else ""
+    body = ('<main class="s-main">%s<div class="s-kicker">%s · %s</div>'
             '<h1 class="s-title">%s</h1>'
             '<div class="s-sub"><span>%s</span></div>%s'
             '<div class="s-note">%s</div>'
             '<div class="s-meta">%s</div>'
             '<div class="s-actions">%s</div>%s</main>'
-            % (kicker[0] if lang == "zh" else kicker[1], K.esc(date_en(meta) if lang == "en" else (meta.get("date_label") or year_of(meta) or "")),
+            % (notice, kicker[0] if lang == "zh" else kicker[1], K.esc(date_en(meta) if lang == "en" else (meta.get("date_label") or year_of(meta) or "")),
                K.esc(title),
                K.esc(" · ".join(str(x) for x in [
                    (meta_en(meta, "region") if lang == "en" else K.pick(meta, "place", lang)),
                    (meta_en(meta, "medium") if lang == "en" else K.pick(meta, "medium", lang))] if x)),
                fig, note_html, rows, "".join(actions), related_html))
-    return K.page(site_key, lang, path, title, desc, body, extra, "article", image)
+    return K.page(site_key, lang, path, title, desc, body, extra, "article", "" if sens else image)
 
 
 def build_records(records):
@@ -2311,6 +2400,8 @@ def build_records(records):
                     return "related:" + mrel.group(1).strip()
                 return "title:" + title.strip()
             for rec in reversed(items):
+                if is_sensitive(rec):
+                    continue  # Round 50: sensitive records stay in the catalogue, not in the home "recent" feed
                 rtitle = record_title(rec["meta"], lang)
                 key = _record_group_key(rtitle)
                 if key in seen:
@@ -2331,13 +2422,19 @@ def build_records(records):
                     ch = ch.replace('<div class="c">', '<div class="c">' + badge, 1)
                 card_list.append(ch)
             cards = "".join(card_list)
-            newest = groups[0]["rec"] if groups else (items[-1] if items else None)
+            # Round 50: the century hero and the era-chip pictures skip sensitive
+            # (nudity / erotic) records; the catalogue cards still list them with a tag.
+            hero_rec = next((g["rec"] for g in groups if not is_sensitive(g["rec"])), None)
+            if hero_rec is None:
+                hero_rec = next((r for r in reversed(items) if not is_sensitive(r)), None)
             hero_img = hero_title = ""
-            if newest:
-                hero_title = record_title(newest["meta"], lang)
-                image, thumb = image_url(newest)
+            if hero_rec:
+                hero_title = record_title(hero_rec["meta"], lang)
+                image, thumb = image_url(hero_rec)
                 hero_img = thumb or image
             def _bin_img(rec):
+                if is_sensitive(rec):
+                    return ""
                 im, th = image_url(rec)
                 return th or im or ""
 
@@ -2509,9 +2606,13 @@ def figure_html(fig, lang):
         credit = rec["meta"].get("image_credit_en") or " · ".join(
             str(x) for x in [meta_en(rec["meta"], "source_short"), meta_en(rec["meta"], "license")] if x)
     record_url = K.origin(record_site(rec)) + K.lang_path(record_path(rec), lang)
+    sens_tag = ""
+    if is_sensitive(rec):
+        sens_tag = ('<span class="k-sens">%s</span> '
+                    % ("含裸体题材" if lang == "zh" else "Nudity"))
     return ('<figure class="k-figure" id="fig-%s"><a href="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>'
-            '<figcaption>%s%s<a class="k-record-link" href="%s">%s</a></figcaption></figure>'
-            % (K.esc(fig_id), K.esc(image), K.esc(thumb or image), K.esc(caption), K.esc(caption),
+            '<figcaption>%s%s%s<a class="k-record-link" href="%s">%s</a></figcaption></figure>'
+            % (K.esc(fig_id), K.esc(image), K.esc(thumb or image), K.esc(caption), sens_tag, K.esc(caption),
                (" · " + K.esc(credit)) if credit else "", K.esc(record_url),
                "查看记录 ↗" if lang == "zh" else "Record ↗"))
 
@@ -2643,14 +2744,16 @@ def article_page_v33(site_key, lang, section, type_key, item, all_items):
                     '<figcaption>%s%s</figcaption></figure>'
                     % (K.esc(thumb or image), K.esc(caption), K.esc(caption),
                        (" · " + K.esc(credit)) if credit else ""))
-    body = ('<main class="s-main k-article">'
+    page_notice = sensitive_notice(lang, page=True) if meta_has_sensitive_visual(meta) else ""
+    body = ('<main class="s-main k-article">%s'
             '<div class="s-kicker">%s · %s</div><h1 class="s-title">%s</h1>'
             '<p class="k-dek">%s</p>%s'
             '<div class="k-layout">%s<div class="k-body">%s%s%s%s</div></div></main>'
-            % (section_label, K.esc(type_label), K.esc(title), K.esc(dek), hero,
+            % (page_notice, section_label, K.esc(type_label), K.esc(title), K.esc(dek), hero,
                toc_html, facts_html, html_body, sources_html, related_html))
     desc = meta.get("dek_" + lang) or meta.get("dek_zh") or first_para(item["body"], lang) or title
-    return K.page(site_key, lang, path, title, desc, body, image=hero_image(meta, lang))
+    og_img = "" if is_sensitive(RECORD_INDEX.get(str(meta.get("hero") or ""))) else hero_image(meta, lang)
+    return K.page(site_key, lang, path, title, desc, body, image=og_img)
 
 
 def hero_figure(meta, lang):
@@ -2759,10 +2862,13 @@ def article_page(site_key, lang, section, type_key, item, all_items):
         if links:
             related_html = '<section class="k-related"><h2>%s</h2><div class="s-grid">%s</div></section>' % (
                 "相关阅读" if lang == "zh" else "Related", "".join(links))
-    body = ('<main class="s-main"><div class="s-kicker">%s · %s</div><h1 class="s-title">%s</h1>'
+    page_notice = sensitive_notice(lang, page=True) if meta_has_sensitive_visual(meta) else ""
+    body = ('<main class="s-main">%s<div class="s-kicker">%s · %s</div><h1 class="s-title">%s</h1>'
             '<div class="s-sub">%s</div>%s<div class="s-note">%s</div>%s%s%s</main>'
-            % (section_label, K.esc(type_label), K.esc(title), K.esc(years), hero, html_body,
+            % (page_notice, section_label, K.esc(type_label), K.esc(title), K.esc(years), hero, html_body,
                facts_html, sources_html, related_html))
+    if is_sensitive(RECORD_INDEX.get(str(meta.get("hero") or ""))):
+        og_image = ""
     return K.page(site_key, lang, path, title, first_para(item["body"], lang) or title, body, image=og_image)
 
 
@@ -3285,6 +3391,7 @@ def story_page(story, lang, records_by_id, site_key="photo"):
                 for i, ch in enumerate(chapters)
             ]
     image, thumb = story_image(meta.get("cover"), records_by_id)
+    has_sens = bool(is_sensitive(records_by_id.get(meta.get("cover"))))
     fig = ""
     if image:
         # alt follows the page language: zh pages carry the Chinese title.
@@ -3309,20 +3416,29 @@ def story_page(story, lang, records_by_id, site_key="photo"):
             href = ""
             if rec and rec["collection"] in ("photos", "paintings", "objects"):
                 href = K.origin(record_site(rec)) + K.lang_path(record_path(rec), lang)
-            inner = ('<img src="%s" alt="%s" loading="lazy" decoding="async"><div class="c"><b>%s</b></div>'
-                     % (K.esc(th or img), K.esc(cap), K.esc(cap))) if img else ('<div class="c"><b>%s</b></div>' % K.esc(cap))
+            badge = ""
+            if rec and is_sensitive(rec):
+                has_sens = True
+                badge = ('<em class="rec-sens%s">%s</em>'
+                         % (" rec-sens-x" if is_explicit(rec) else "",
+                            (SENS_BADGE_X_ZH if lang == "zh" else SENS_BADGE_X_EN) if is_explicit(rec)
+                            else (SENS_BADGE_ZH if lang == "zh" else SENS_BADGE_EN)))
+            inner = ('<img src="%s" alt="%s" loading="lazy" decoding="async"><div class="c">%s<b>%s</b></div>'
+                     % (K.esc(th or img), K.esc(cap), badge, K.esc(cap))) if img else ('<div class="c">%s<b>%s</b></div>' % (badge, K.esc(cap)))
             items.append('<a class="s-card" href="%s">%s</a>' % (K.esc(href), inner) if href else '<div class="s-card">%s</div>' % inner)
         parts.append('<section class="s-note"><h2>%s</h2><p>%s</p><div class="s-grid">%s</div></section>'
                      % (K.esc(ch.get("title", "")), K.esc(ch.get("text", "")), "".join(items)))
     path = "/stories/%s.html" % sid
     kicker = "绘画档案" if site_key == "paint" else "影像档案"
     kicker_en = "Painting dossier" if site_key == "paint" else "Visual dossier"
-    body = ('<main class="s-main"><div class="s-kicker">%s · %s</div><h1 class="s-title">%s</h1>'
+    page_notice = sensitive_notice(lang, page=True) if has_sens else ""
+    body = ('<main class="s-main">%s<div class="s-kicker">%s · %s</div><h1 class="s-title">%s</h1>'
             '<div class="s-sub">%s%s</div>%s%s</main>'
-            % (kicker if lang == "zh" else kicker_en, K.esc(date_en(meta) if lang == "en" else date_label), K.esc(title),
+            % (page_notice, kicker if lang == "zh" else kicker_en, K.esc(date_en(meta) if lang == "en" else date_label), K.esc(title),
                K.esc(subtitle), (" · " + K.esc(place)) if place else "", fig, "".join(parts)))
     desc = subtitle if len(subtitle) >= 20 else title
-    return K.page(site_key, lang, path, title, desc, body, og_type="article", image=image)
+    og_image = "" if is_sensitive(records_by_id.get(meta.get("cover"))) else image
+    return K.page(site_key, lang, path, title, desc, body, og_type="article", image=og_image)
 
 
 def build_stories(records, site_key="photo"):
@@ -3373,6 +3489,8 @@ def _library_pick(items, salt):
     """A deterministic daily image pick for a collection card."""
     candidates = []
     for rec in items:
+        if is_sensitive(rec):
+            continue  # Round 50: no nude / erotic art in the library's daily cover
         image, _thumb = image_url(rec)
         if image:
             candidates.append(rec)
@@ -3389,9 +3507,15 @@ def _library_ai_pick(items):
 
 
 def _library_pool(items, salt, limit=12):
-    """Candidate covers for one collection card — the page JS picks one at random per load."""
+    """Candidate covers for one collection card — the page JS picks one at random per load.
+
+    Round 50: sensitive (nudity / erotic) records are left out of the pool, so
+    the random cover can never land on one.
+    """
     cands = []
     for rec in items:
+        if is_sensitive(rec):
+            continue
         image, _thumb = image_url(rec)
         if image:
             cands.append((image, rec))
